@@ -61,20 +61,56 @@
       overflow: hidden;
     }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
-      height: 48px;
-      position: relative;
-      z-index: 20;
-    }
+ /* =========================================
+   FULL WIDTH IMAGE HEADER
+========================================= */
+
+:root{
+
+  --header-height: 210px;
+
+}
+
+
+/* IMAGE HEADER */
+
+.image-header{
+
+  width: 100%;
+
+  height: var(--header-height);
+  
+  top: 5px;
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+}
+
+
+/* IMAGE */
+
+.image-header img{
+
+  width: 100%;
+
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  object-position: center;
+
+}
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 0px;
       font-weight: 700;
       font-size: 18px;
       cursor: pointer;
@@ -103,7 +139,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 0px;
     }
 
     .notification-badge {
@@ -130,7 +166,7 @@
       display: flex;
       align-items: center;
       background-color: var(--bg-color);
-      padding: 6px 0;
+      padding: 0px 0px 10px 0px;
     }
 
     .sticky-compass {
@@ -138,16 +174,16 @@
       left: 0;
       z-index: 10;
       background-color: var(--bg-color);
-      padding: 0 8px 0 12px;
+      padding: 1px 5px 0px 5px;
       display: flex;
       align-items: center;
     }
 
     .compass-btn {
       background-color: var(--pill-bg);
-      border-radius: 8px;
-      width: 34px;
-      height: 32px;
+      border-radius: 18px;
+      width: 48px;
+      height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -158,7 +194,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-right: 12px;
+      padding-right: 0px;
       scrollbar-width: none;
     }
 
@@ -169,8 +205,8 @@
     .nav-chip {
       background-color: var(--pill-bg);
       color: var(--text-main);
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: 28px;
       font-size: 13px;
       font-weight: 500;
       white-space: nowrap;
@@ -189,13 +225,13 @@
 
     .nav-chip svg {
       width: 16px;
-      height: 16px;
+      height: 36px;
     }
 
     .feed {
       flex: 1;
       overflow-y: auto;
-      padding: 8px 12px;
+      padding: 0px 0px;
       scrollbar-width: none;
     }
 
@@ -224,7 +260,7 @@
     .short-card {
       position: relative;
       aspect-ratio: 9 / 16;
-      border-radius: 12px;
+      border-radius: 32px;
       overflow: hidden;
       background-color: var(--card-bg);
       display: flex;
@@ -277,7 +313,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      border-radius: 12px;
+      border-radius: 32px;
       overflow: hidden;
       background-size: cover;
       background-position: center;
@@ -359,51 +395,23 @@
 
   <div class="app-container">
 
-    <header class="header">
-
-      <a href="index.html" class="brand">
-        <div class="brand-icon"></div>
-        <span>YouTube</span>
-      </a>
-
-      <div class="header-actions">
-
-        <div class="notification-badge">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-
-          <span class="badge">3</span>
-        </div>
-
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-
-      </div>
-
-    </header>
 
 
-    <div class="carousel-container">
 
-      <div class="category-scroll">
+
+<main class="feed" id="main-feed">
+
+  <header class="image-header">
+
+    <img
+      src="https://i.ibb.co/N2Fy6kt0/Copy-of-HEY-NGA-HERE-YO-UPDATES-20260914-163739-0000.png"
+      alt="Header"
+    >
+
+  </header>
+  <div class="carousel-container">
+    <!-- nav chips -->
+          <div class="category-scroll">
 
         <div class="sticky-compass">
           <div class="compass-btn">
@@ -480,15 +488,15 @@
 
       </div>
 
-    </div>
+    
 
+  </div>
 
-    <main class="feed" id="main-feed">
+  <div id="content-area"></div>
 
-      <div id="sentinel" class="sentinel"></div>
+  <div id="sentinel" class="sentinel"></div>
 
-    </main>
-
+</main>
   </div>
 
 
