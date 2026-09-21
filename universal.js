@@ -1,26 +1,28 @@
 /* ============================================================
-   UNIVERSALSHORTS.JS
+   UNIVERSAL.JS
 
-   WORKS WITH:
-   - data.js
-   - Optimized Shorts system
-   - Dynamically created .short-slide
-   - Hard-killed previous Shorts
+   SUPPORTS:
+   ------------------------------------------------------------
+   SHORTS:
+     .short-slide
+     .actions-bar
+     index.html?short=s1
+
+   NORMAL VIDEOS:
+     .video-card
+     .video-thumbnail-box
+     index.html?video=v1
 
    FEATURES:
    ------------------------------------------------------------
-   ✓ Adds Share button to every active Short UI
-   ✓ Works even when Short is dynamically recreated
+   ✓ Share button on every Short
+   ✓ Share button on every normal video card
+   ✓ Dynamic/infinite-scroll cards supported
    ✓ No duplicate buttons
-   ✓ Uses Short ID
-   ✓ Creates:
-       index.html?short=s1
-
    ✓ Native mobile share
    ✓ Clipboard fallback
-   ✓ Does not create extra iframes
-   ✓ Does not keep old Shorts in DOM
-   ✓ Very lightweight
+   ✓ Lightweight MutationObserver
+   ✓ Existing Save button untouched
    ============================================================ */
 
 (function () {
@@ -29,33 +31,45 @@
 
 
   /* ==========================================================
-     CONFIGURATION
+     CONFIG
   ========================================================== */
-
-  const SHARE_PARAMETER =
-    "short";
-
-
-  /*
-    IMPORTANT:
-
-    Your shared Short opens on index.html.
-  */
 
   const SHARE_PAGE =
     "index.html";
 
 
-  const SLIDE_SELECTOR =
+  /* ==========================================================
+     SHORTS CONFIG
+  ========================================================== */
+
+  const SHORT_SELECTOR =
     ".short-slide";
 
-
-  const ACTIONS_SELECTOR =
+  const SHORT_ACTIONS_SELECTOR =
     ".actions-bar";
 
-
-  const SHARE_BUTTON_CLASS =
+  const SHORT_SHARE_CLASS =
     "universal-short-share-btn";
+
+  const SHORT_PARAMETER =
+    "short";
+
+
+  /* ==========================================================
+     VIDEO CONFIG
+  ========================================================== */
+
+  const VIDEO_CARD_SELECTOR =
+    ".video-card";
+
+  const VIDEO_THUMBNAIL_SELECTOR =
+    ".video-thumbnail-box";
+
+  const VIDEO_SHARE_CLASS =
+    "universal-video-share-btn";
+
+  const VIDEO_PARAMETER =
+    "video";
 
 
   /* ==========================================================
@@ -71,26 +85,25 @@
         aria-hidden="true"
       >
 
-        <path d="
-          M18 8
-          a3 3 0 1 0-2.82-4
-          c0 .15.01.3.04.44
-          L8.91 7.56
-          A3 3 0 0 0 6 7
-          a3 3 0 1 0 2.91 4.44
-          l6.31 3.12
-          A3 3 0 0 0 15 15
-          a3 3 0 1 0 .22 1.56
-          l-6.31-3.12
-          A3 3 0 0 0 6 17
-          a3 3 0 1 0 2.91-4.44
-          l6.31-3.12
-          A3 3 0 0 0 18 8z
-        "
-
-        fill="currentColor"
-
-        />
+        <path
+          d="
+            M18 8
+            a3 3 0 1 0-2.82-4
+            c0 .15.01.3.04.44
+            L8.91 7.56
+            A3 3 0 0 0 6 7
+            a3 3 0 1 0 2.91 4.44
+            l6.31 3.12
+            A3 3 0 0 0 15 15
+            a3 3 0 1 0 .22 1.56
+            l-6.31-3.12
+            A3 3 0 1 0 6 17
+            a3 3 0 1 0 2.91-4.44
+            l6.31-3.12
+            A3 3 0 0 0 18 8z
+          "
+          fill="currentColor"
+        ></path>
 
       </svg>
 
@@ -100,17 +113,15 @@
 
 
   /* ==========================================================
-     INJECT PROFESSIONAL SHARE BUTTON STYLE
+     GLOBAL STYLES
   ========================================================== */
 
   function injectStyles() {
 
     if (
-
       document.getElementById(
-        "universal-shorts-share-styles"
+        "universal-share-styles"
       )
-
     ) {
 
       return;
@@ -119,20 +130,18 @@
 
 
     const style =
-      document.createElement(
-        "style"
-      );
+      document.createElement("style");
 
 
     style.id =
-      "universal-shorts-share-styles";
+      "universal-share-styles";
 
 
     style.textContent = `
 
-      /* ================================================
-         SHARE BUTTON
-      ================================================= */
+      /* ======================================================
+         SHORT SHARE BUTTON
+      ====================================================== */
 
       .universal-short-share-btn {
 
@@ -173,10 +182,6 @@
       }
 
 
-      /* ================================================
-         ICON CIRCLE
-      ================================================= */
-
       .universal-short-share-btn
       .universal-share-icon-wrapper {
 
@@ -187,28 +192,13 @@
         border-radius: 50% !important;
 
         background:
-
-          rgba(
-            33,
-            33,
-            33,
-            0.6
-          ) !important;
-
+          rgba(33,33,33,.6) !important;
 
         backdrop-filter:
-
-          blur(
-            10px
-          ) !important;
-
+          blur(10px) !important;
 
         -webkit-backdrop-filter:
-
-          blur(
-            10px
-          ) !important;
-
+          blur(10px) !important;
 
         display: flex !important;
 
@@ -217,17 +207,11 @@
         justify-content: center !important;
 
         transition:
-
-          transform 0.15s ease,
-
-          background 0.15s ease !important;
+          transform .15s ease,
+          background .15s ease !important;
 
       }
 
-
-      /* ================================================
-         ICON
-      ================================================= */
 
       .universal-short-share-btn svg {
 
@@ -244,461 +228,122 @@
       }
 
 
-      /* ================================================
-         ACTIVE EFFECT
-      ================================================= */
-
       .universal-short-share-btn:active
       .universal-share-icon-wrapper {
 
         transform:
-
-          scale(
-            0.88
-          );
+          scale(.88);
 
       }
 
-
-      /* ================================================
-         LABEL
-      ================================================= */
 
       .universal-short-share-btn
       .universal-share-label {
 
-        color:
-          #ffffff !important;
+        color: #ffffff !important;
 
-        font-size:
-          11px !important;
+        font-size: 11px !important;
 
-        line-height:
-          1 !important;
+        line-height: 1 !important;
 
-        pointer-events:
-          none !important;
+        pointer-events: none !important;
 
       }
 
-    `;
 
+      /* ======================================================
+         NORMAL VIDEO SHARE BUTTON
+      ====================================================== */
 
-    document.head.appendChild(
-      style
-    );
+      .video-thumbnail-box {
 
-  }
-
-
-  /* ==========================================================
-     GET SHORT DATABASE
-
-     Searches:
-
-     1. allMediaData
-     2. mediaData
-  ========================================================== */
-
-  function getShortDatabase() {
-
-    const database =
-      [];
-
-
-    const seen =
-      new Set();
-
-
-    /*
-      Complete database first.
-    */
-
-    if (
-
-      Array.isArray(
-        window.allMediaData
-      )
-
-    ) {
-
-      window.allMediaData.forEach(
-
-        function (item) {
-
-          if (
-
-            item
-
-            &&
-
-            item.type === "shorts"
-
-            &&
-
-            item.id
-
-          ) {
-
-            if (
-
-              !seen.has(
-                String(item.id)
-              )
-
-            ) {
-
-              seen.add(
-                String(item.id)
-              );
-
-
-              database.push(
-                item
-              );
-
-            }
-
-          }
-
-        }
-
-      );
-
-    }
-
-
-    /*
-      Current database fallback.
-    */
-
-    if (
-
-      Array.isArray(
-        window.mediaData
-      )
-
-    ) {
-
-      window.mediaData.forEach(
-
-        function (item) {
-
-          if (
-
-            item
-
-            &&
-
-            item.type === "shorts"
-
-            &&
-
-            item.id
-
-          ) {
-
-            if (
-
-              !seen.has(
-                String(item.id)
-              )
-
-            ) {
-
-              seen.add(
-                String(item.id)
-              );
-
-
-              database.push(
-                item
-              );
-
-            }
-
-          }
-
-        }
-
-      );
-
-    }
-
-
-    return database;
-
-  }
-
-
-  /* ==========================================================
-     FIND SHORT BY ID
-  ========================================================== */
-
-  function findShortById(id) {
-
-    if (!id) {
-      return null;
-    }
-
-
-    const database =
-      getShortDatabase();
-
-
-    return (
-
-      database.find(
-
-        function (item) {
-
-          return (
-
-            String(item.id)
-
-            ===
-
-            String(id)
-
-          );
-
-        }
-
-      )
-
-      ||
-
-      null
-
-    );
-
-  }
-
-
-  /* ==========================================================
-     CREATE SHARE URL
-
-     IMPORTANT:
-
-     ALWAYS CREATES:
-
-     index.html?short=s1
-  ========================================================== */
-
-  function createShareURL(id) {
-
-    const url =
-      new URL(
-        window.location.href
-      );
-
-
-    /*
-      Force correct page.
-    */
-
-    url.pathname =
-
-      url.pathname.replace(
-        /[^/]*$/,
-        SHARE_PAGE
-      );
-
-
-    /*
-      Remove old query parameters.
-    */
-
-    url.search = "";
-
-
-    url.hash = "";
-
-
-    /*
-      Add Short ID.
-    */
-
-    url.searchParams.set(
-
-      SHARE_PARAMETER,
-
-      id
-
-    );
-
-
-    return url.toString();
-
-  }
-
-
-  /* ==========================================================
-     SHARE SHORT
-  ========================================================== */
-
-  async function shareShort(item) {
-
-    if (
-
-      !item
-
-      ||
-
-      !item.id
-
-    ) {
-
-      return;
-
-    }
-
-
-    const shareURL =
-      createShareURL(
-        item.id
-      );
-
-
-    const shareData = {
-
-      title:
-
-        item.title
-
-        ||
-
-        "Shared Short",
-
-
-      text:
-
-        item.title
-
-        ||
-
-        "Check out this Short",
-
-
-      url:
-
-        shareURL
-
-    };
-
-
-    /* ================================================
-       NATIVE SHARE
-    ================================================= */
-
-    if (
-
-      navigator.share
-
-    ) {
-
-      try {
-
-        await navigator.share(
-          shareData
-        );
-
-
-        return;
+        position: relative !important;
 
       }
 
-      catch (error) {
 
-        /*
-          User cancelled sharing.
+      .universal-video-share-btn {
 
-          Do nothing.
-        */
+        position: absolute !important;
 
-        if (
+        top: 48px !important;
 
-          error
+        right: 8px !important;
 
-          &&
+        width: 32px !important;
 
-          error.name ===
-          "AbortError"
+        height: 32px !important;
 
-        ) {
+        display: flex !important;
 
-          return;
+        align-items: center !important;
 
-        }
+        justify-content: center !important;
+
+        padding: 0 !important;
+
+        margin: 0 !important;
+
+        border: none !important;
+
+        border-radius: 50% !important;
+
+        background:
+          rgba(0,0,0,.6) !important;
+
+        backdrop-filter:
+          blur(4px) !important;
+
+        -webkit-backdrop-filter:
+          blur(4px) !important;
+
+        color: #ffffff !important;
+
+        cursor: pointer !important;
+
+        z-index: 20 !important;
+
+        -webkit-tap-highlight-color:
+          transparent !important;
+
+        touch-action:
+          manipulation !important;
+
+        transition:
+          transform .15s ease,
+          background .2s ease !important;
 
       }
 
-    }
+
+      .universal-video-share-btn:active {
+
+        transform:
+          scale(.9) !important;
+
+      }
 
 
-    /* ================================================
-       CLIPBOARD FALLBACK
-    ================================================= */
+      .universal-video-share-btn svg {
 
-    try {
+        width: 16px !important;
 
-      await navigator.clipboard.writeText(
-        shareURL
-      );
+        height: 16px !important;
 
+        fill: currentColor !important;
 
-      showShareMessage(
-        "Link copied!"
-      );
+        color: currentColor !important;
 
+        pointer-events: none !important;
 
-      return;
-
-    }
-
-    catch (error) {}
+      }
 
 
-    /* ================================================
-       FINAL FALLBACK
-    ================================================= */
+      /* ======================================================
+         TOAST
+      ====================================================== */
 
-    window.prompt(
-
-      "Copy this Short link:",
-
-      shareURL
-
-    );
-
-  }
-
-
-  /* ==========================================================
-     SMALL SHARE MESSAGE
-  ========================================================== */
-
-  function showShareMessage(message) {
-
-    let toast =
-      document.querySelector(
-        ".universal-short-share-toast"
-      );
-
-
-    if (!toast) {
-
-      toast =
-        document.createElement(
-          "div"
-        );
-
-
-      toast.className =
-        "universal-short-share-toast";
-
-
-      toast.style.cssText = `
+      .universal-share-toast {
 
         position: fixed;
 
@@ -743,7 +388,195 @@
         transition:
           opacity .2s ease;
 
-      `;
+      }
+
+    `;
+
+
+    document.head.appendChild(style);
+
+  }
+
+
+  /* ==========================================================
+     DATABASE
+  ========================================================== */
+
+  function getMediaDatabase() {
+
+    const database = [];
+
+    const seen = new Set();
+
+
+    const sources = [];
+
+
+    if (
+      Array.isArray(
+        window.allMediaData
+      )
+    ) {
+
+      sources.push(
+        window.allMediaData
+      );
+
+    }
+
+
+    if (
+      Array.isArray(
+        window.mediaData
+      )
+    ) {
+
+      sources.push(
+        window.mediaData
+      );
+
+    }
+
+
+    sources.forEach(function (source) {
+
+      source.forEach(function (item) {
+
+        if (
+          !item ||
+          !item.id
+        ) {
+
+          return;
+
+        }
+
+
+        const id =
+          String(item.id);
+
+
+        if (
+          seen.has(id)
+        ) {
+
+          return;
+
+        }
+
+
+        seen.add(id);
+
+
+        database.push(item);
+
+      });
+
+    });
+
+
+    return database;
+
+  }
+
+
+  /* ==========================================================
+     FIND MEDIA
+  ========================================================== */
+
+  function findMediaById(
+    id,
+    type
+  ) {
+
+    if (!id) {
+      return null;
+    }
+
+
+    const database =
+      getMediaDatabase();
+
+
+    return (
+      database.find(function (item) {
+
+        return (
+          String(item.id) ===
+          String(id) &&
+          item.type === type
+        );
+
+      })
+      ||
+      null
+    );
+
+  }
+
+
+  /* ==========================================================
+     CREATE SHARE URL
+  ========================================================== */
+
+  function createShareURL(
+    parameter,
+    id
+  ) {
+
+    const url =
+      new URL(
+        window.location.href
+      );
+
+
+    url.pathname =
+      url.pathname.replace(
+        /[^/]*$/,
+        SHARE_PAGE
+      );
+
+
+    url.search = "";
+
+    url.hash = "";
+
+
+    url.searchParams.set(
+      parameter,
+      id
+    );
+
+
+    return url.toString();
+
+  }
+
+
+  /* ==========================================================
+     TOAST
+  ========================================================== */
+
+  function showShareMessage(
+    message
+  ) {
+
+    let toast =
+      document.querySelector(
+        ".universal-share-toast"
+      );
+
+
+    if (!toast) {
+
+      toast =
+        document.createElement(
+          "div"
+        );
+
+
+      toast.className =
+        "universal-share-toast";
 
 
       document.body.appendChild(
@@ -767,64 +600,137 @@
 
 
     toast._hideTimer =
-      setTimeout(
+      setTimeout(function () {
 
-        function () {
+        toast.style.opacity =
+          "0";
 
-          toast.style.opacity =
-            "0";
-
-        },
-
-        1500
-
-      );
+      }, 1500);
 
   }
 
 
   /* ==========================================================
-     GET SHORT ID FROM SLIDE
+     GENERIC SHARE
   ========================================================== */
 
-  function getShortIdFromSlide(slide) {
-
-    if (!slide) {
-      return null;
-    }
-
-
-    const id =
-      slide.getAttribute(
-        "data-id"
-      );
-
+  async function performShare(
+    item,
+    parameter,
+    fallbackTitle
+  ) {
 
     if (
-
-      !id
-
-      ||
-
-      !String(id).trim()
-
+      !item ||
+      !item.id
     ) {
 
-      return null;
+      return;
 
     }
 
 
-    return String(id).trim();
+    const shareURL =
+      createShareURL(
+        parameter,
+        item.id
+      );
+
+
+    const shareData = {
+
+      title:
+        item.title ||
+        fallbackTitle,
+
+      text:
+        item.title ||
+        fallbackTitle,
+
+      url:
+        shareURL
+
+    };
+
+
+    /* ======================================================
+       NATIVE ANDROID / IOS SHARE
+    ====================================================== */
+
+    if (
+      navigator.share
+    ) {
+
+      try {
+
+        await navigator.share(
+          shareData
+        );
+
+        return;
+
+      }
+
+      catch (error) {
+
+        /*
+          User cancelled sharing.
+        */
+
+        if (
+          error &&
+          error.name === "AbortError"
+        ) {
+
+          return;
+
+        }
+
+      }
+
+    }
+
+
+    /* ======================================================
+       CLIPBOARD
+    ====================================================== */
+
+    try {
+
+      await navigator.clipboard.writeText(
+        shareURL
+      );
+
+
+      showShareMessage(
+        "Link copied!"
+      );
+
+
+      return;
+
+    }
+
+    catch (error) {}
+
+
+    /* ======================================================
+       FINAL FALLBACK
+    ====================================================== */
+
+    window.prompt(
+      "Copy this link:",
+      shareURL
+    );
 
   }
 
 
   /* ==========================================================
-     CREATE SHARE BUTTON
+     SHORT SHARE BUTTON
   ========================================================== */
 
-  function createShareButton() {
+  function createShortShareButton() {
 
     const button =
       document.createElement(
@@ -837,24 +743,18 @@
 
 
     button.className =
-      SHARE_BUTTON_CLASS;
+      SHORT_SHARE_CLASS;
 
 
     button.setAttribute(
-
       "aria-label",
-
       "Share Short"
-
     );
 
 
     button.setAttribute(
-
       "title",
-
       "Share Short"
-
     );
 
 
@@ -872,9 +772,7 @@
       <span
         class="universal-share-label"
       >
-
         Share
-
       </span>
 
     `;
@@ -886,33 +784,19 @@
 
 
   /* ==========================================================
-     INSTALL SHARE BUTTON
-
-     THIS IS THE IMPORTANT PART.
-
-     Your optimization system deletes
-     and recreates:
-
-       .short-slide
-
-     Therefore this function can be
-     called repeatedly safely.
-
-     It never duplicates buttons.
+     INSTALL SHORT SHARE
   ========================================================== */
 
-  function installShareButton(slide) {
+  function installShortShare(
+    slide
+  ) {
 
     if (
-
-      !slide
-
-      ||
-
+      !slide ||
+      !slide.matches ||
       !slide.matches(
-        SLIDE_SELECTOR
+        SHORT_SELECTOR
       )
-
     ) {
 
       return;
@@ -921,41 +805,32 @@
 
 
     const id =
-      getShortIdFromSlide(
-        slide
+      slide.getAttribute(
+        "data-id"
       );
 
 
     if (!id) {
-
       return;
-
     }
 
 
     const actions =
       slide.querySelector(
-        ACTIONS_SELECTOR
+        SHORT_ACTIONS_SELECTOR
       );
 
 
     if (!actions) {
-
       return;
-
     }
 
 
-    /*
-      Already installed.
-    */
-
     if (
-
       actions.querySelector(
-        "." + SHARE_BUTTON_CLASS
+        "." +
+        SHORT_SHARE_CLASS
       )
-
     ) {
 
       return;
@@ -963,76 +838,46 @@
     }
 
 
-    /*
-      Confirm Short exists.
-    */
-
     const item =
-      findShortById(
-        id
+      findMediaById(
+        id,
+        "shorts"
       );
 
 
     if (!item) {
-
       return;
-
     }
 
 
     const button =
-      createShareButton();
+      createShortShareButton();
 
-
-    /*
-      Store ID directly.
-
-      This means the click system
-      does not depend on card order.
-    */
 
     button.dataset.shortId =
-      id;
+      String(id);
 
-
-    /*
-      Put Share button in the
-      existing professional UI.
-
-      Order:
-
-      Like
-      Save
-      Share ← NEW
-      Open
-    */
 
     const openButton =
       Array.from(
         actions.children
-      ).find(
+      ).find(function (
+        element
+      ) {
 
-        function (element) {
+        return (
+          element.tagName ===
+          "A"
+        );
 
-          return (
-
-            element.tagName === "A"
-
-          );
-
-        }
-
-      );
+      });
 
 
     if (openButton) {
 
       actions.insertBefore(
-
         button,
-
         openButton
-
       );
 
     }
@@ -1049,47 +894,179 @@
 
 
   /* ==========================================================
-     INSTALL ON CURRENT SHORTS
+     NORMAL VIDEO SHARE BUTTON
   ========================================================== */
 
-  function installOnCurrentShorts() {
+  function createVideoShareButton() {
 
-    const slides =
-      document.querySelectorAll(
-        SLIDE_SELECTOR
+    const button =
+      document.createElement(
+        "button"
       );
 
 
-    slides.forEach(
+    button.type =
+      "button";
 
-      function (slide) {
 
-        installShareButton(
-          slide
-        );
+    button.className =
+      VIDEO_SHARE_CLASS;
 
-      }
 
+    button.setAttribute(
+      "aria-label",
+      "Share Video"
+    );
+
+
+    button.setAttribute(
+      "title",
+      "Share Video"
+    );
+
+
+    button.innerHTML =
+      getShareIcon();
+
+
+    return button;
+
+  }
+
+
+  /* ==========================================================
+     INSTALL VIDEO SHARE
+  ========================================================== */
+
+  function installVideoShare(
+    card
+  ) {
+
+    if (
+      !card ||
+      !card.matches ||
+      !card.matches(
+        VIDEO_CARD_SELECTOR
+      )
+    ) {
+
+      return;
+
+    }
+
+
+    const id =
+      card.getAttribute(
+        "data-id"
+      );
+
+
+    if (!id) {
+      return;
+    }
+
+
+    const thumbnail =
+      card.querySelector(
+        VIDEO_THUMBNAIL_SELECTOR
+      );
+
+
+    if (!thumbnail) {
+      return;
+    }
+
+
+    /*
+      Prevent duplicate buttons.
+    */
+
+    if (
+      thumbnail.querySelector(
+        "." +
+        VIDEO_SHARE_CLASS
+      )
+    ) {
+
+      return;
+
+    }
+
+
+    /*
+      Make sure this ID exists
+      in mediaData.
+    */
+
+    const item =
+      findMediaById(
+        id,
+        "video"
+      );
+
+
+    if (!item) {
+
+      /*
+        If the card exists but the
+        database is still loading,
+        observer will get another
+        chance when the card changes.
+      */
+
+      return;
+
+    }
+
+
+    const button =
+      createVideoShareButton();
+
+
+    button.dataset.videoId =
+      String(id);
+
+
+    thumbnail.appendChild(
+      button
     );
 
   }
 
 
   /* ==========================================================
-     CLICK HANDLING
+     INSTALL EVERYTHING CURRENTLY ON SCREEN
+  ========================================================== */
 
-     EVENT DELEGATION.
+  function installCurrentCards() {
 
-     IMPORTANT:
+    document
+      .querySelectorAll(
+        SHORT_SELECTOR
+      )
+      .forEach(
+        installShortShare
+      );
 
-     Your active Short can be destroyed
-     at any moment.
 
-     Therefore we attach ONE listener
-     to document.
+    document
+      .querySelectorAll(
+        VIDEO_CARD_SELECTOR
+      )
+      .forEach(
+        installVideoShare
+      );
 
-     No repeated listeners.
-     No memory leaks.
+  }
+
+
+  /* ==========================================================
+     CLICK HANDLER
+     
+     ONE GLOBAL HANDLER.
+     
+     Works even if cards are destroyed
+     and recreated.
   ========================================================== */
 
   document.addEventListener(
@@ -1098,29 +1075,87 @@
 
     async function (event) {
 
-      const button =
+      /* ======================================================
+         SHORT
+      ====================================================== */
+
+      const shortButton =
         event.target.closest(
-
-          "." + SHARE_BUTTON_CLASS
-
+          "." +
+          SHORT_SHARE_CLASS
         );
 
 
-      if (!button) {
+      if (shortButton) {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+        if (
+          event.stopImmediatePropagation
+        ) {
+
+          event.stopImmediatePropagation();
+
+        }
+
+
+        const id =
+          shortButton.dataset.shortId;
+
+
+        if (!id) {
+          return;
+        }
+
+
+        const item =
+          findMediaById(
+            id,
+            "shorts"
+          );
+
+
+        if (!item) {
+          return;
+        }
+
+
+        await performShare(
+          item,
+          SHORT_PARAMETER,
+          "Shared Short"
+        );
+
+
+        return;
+
+      }
+
+
+      /* ======================================================
+         NORMAL VIDEO
+      ====================================================== */
+
+      const videoButton =
+        event.target.closest(
+          "." +
+          VIDEO_SHARE_CLASS
+        );
+
+
+      if (!videoButton) {
         return;
       }
 
 
       event.preventDefault();
 
-
       event.stopPropagation();
 
-
       if (
-
         event.stopImmediatePropagation
-
       ) {
 
         event.stopImmediatePropagation();
@@ -1129,7 +1164,7 @@
 
 
       const id =
-        button.dataset.shortId;
+        videoButton.dataset.videoId;
 
 
       if (!id) {
@@ -1138,8 +1173,9 @@
 
 
       const item =
-        findShortById(
-          id
+        findMediaById(
+          id,
+          "video"
         );
 
 
@@ -1148,8 +1184,10 @@
       }
 
 
-      await shareShort(
-        item
+      await performShare(
+        item,
+        VIDEO_PARAMETER,
+        "Shared Video"
       );
 
     },
@@ -1160,22 +1198,12 @@
 
 
   /* ==========================================================
-     LIGHTWEIGHT DOM OBSERVER
-
-     This watches ONLY for newly added nodes.
-
-     It does NOT:
-
-     ✗ scan every Short repeatedly
-     ✗ create iframes
-     ✗ modify data.js
-     ✗ keep deleted Shorts alive
-
-     When your optimized system creates:
-
-       .short-slide
-
-     the button is immediately added.
+     MUTATION OBSERVER
+     
+     Handles:
+       infinite scroll
+       dynamically created cards
+       recreated Shorts
   ========================================================== */
 
   function startObserver() {
@@ -1187,21 +1215,16 @@
 
     const observer =
       new MutationObserver(
-
         function (mutations) {
 
           mutations.forEach(
-
             function (mutation) {
 
               mutation.addedNodes.forEach(
-
                 function (node) {
 
                   if (
-
                     node.nodeType !== 1
-
                   ) {
 
                     return;
@@ -1209,153 +1232,112 @@
                   }
 
 
-                  /*
-                    New Short itself.
-                  */
+                  /* ==========================================
+                     NEW SHORT
+                  ========================================== */
 
                   if (
-
-                    node.matches
-
-                    &&
-
+                    node.matches &&
                     node.matches(
-                      SLIDE_SELECTOR
+                      SHORT_SELECTOR
                     )
-
                   ) {
 
-                    installShareButton(
+                    installShortShare(
                       node
                     );
 
+                  }
 
-                    return;
+
+                  /* ==========================================
+                     NEW VIDEO CARD
+                  ========================================== */
+
+                  if (
+                    node.matches &&
+                    node.matches(
+                      VIDEO_CARD_SELECTOR
+                    )
+                  ) {
+
+                    installVideoShare(
+                      node
+                    );
 
                   }
 
 
-                  /*
-                    In case a parent containing
-                    a Short was added.
-                  */
+                  /* ==========================================
+                     PARENT CONTAINER
+                     
+                     May contain several cards.
+                  ========================================== */
 
-                  if (
-
+                                    if (
                     node.querySelectorAll
-
                   ) {
 
-                    const slides =
-                      node.querySelectorAll(
-                        SLIDE_SELECTOR
+                    node
+                      .querySelectorAll(
+                        ".short-slide"
+                      )
+                      .forEach(
+                        installShortShare
                       );
 
-
-                    slides.forEach(
-
-                      function (slide) {
-
-                        installShareButton(
-                          slide
-                        );
-
-                      }
-
-                    );
-
+                    node
+                      .querySelectorAll(
+                        ".video-card"
+                      )
+                      .forEach(
+                        installVideoShare
+                      );
                   }
 
                 }
 
-              );
-
+              }
             }
-
-          );
-
+          }
         }
-
-      );
-
-
-    observer.observe(
-
-      document.body,
-
-      {
-
-        childList:
-          true,
-
-
-        subtree:
-          true
-
       }
-
     );
 
+    observer.observe(
+      document.body,
+      {
+        childList: true,
+        subtree: true
+      }
+    );
+
+    installCurrentCards();
+
   }
 
 
-  /* ==========================================================
+  /* =========================================================
      START
-  ========================================================== */
-
-  function startUniversalShorts() {
-
-    injectStyles();
-
-
-    /*
-      Install button if the active Short
-      already exists.
-    */
-
-    installOnCurrentShorts();
-
-
-    /*
-      Detect future dynamically created
-      Shorts.
-    */
-
-    startObserver();
-
-  }
-
-
-  /* ==========================================================
-     DOM READY
-  ========================================================== */
+  ========================================================= */
 
   if (
-
     document.readyState ===
     "loading"
-
   ) {
 
     document.addEventListener(
-
       "DOMContentLoaded",
-
-      startUniversalShorts,
-
+      startUniversal,
       {
-
         once: true
-
       }
-
     );
 
   }
-
   else {
 
-    startUniversalShorts();
+    startUniversal();
 
   }
 
