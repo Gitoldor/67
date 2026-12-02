@@ -11,8 +11,8 @@
 #world{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#29202a,#09090e 72%)}
 #world canvas{display:block;width:100%;height:100%}
 .glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 38px #0007}
-#player{position:fixed;z-index:4;display:none;overflow:hidden;background:#000;opacity:0;pointer-events:none;box-shadow:0 0 65px #000c}
-#player iframe{width:100%;height:100%;display:block;border:0}
+#player{position:fixed;z-index:4;display:block;left:0;top:0;width:1px;height:1px;overflow:hidden;background:#000;opacity:0;pointer-events:none;transform:translateZ(0);will-change:left,top,width,height,opacity;box-shadow:0 0 65px #000c}
+#player iframe{width:100%;height:100%;display:block;border:0;pointer-events:inherit}
 #top{position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 #logo,#now{border-radius:13px;padding:10px 13px;pointer-events:auto}
 #logo{font-size:10px;font-weight:900;letter-spacing:.2em}#logo b{color:var(--gold)}
