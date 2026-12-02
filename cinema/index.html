@@ -41,8 +41,10 @@ h1{font-size:27px;letter-spacing:-.05em;margin:10px 0 7px}
 <div id="top"><div id="logo" class="glass">THE <b>THEATRE</b></div><div id="now" class="glass"><strong id="movieTitle">Your private screening</strong><span>FIRST-PERSON 3D CINEMA</span></div></div>
 <div id="help" class="glass">DRAG TO LOOK AROUND · WASD / ARROWS TO WALK</div>
 <div id="controls" class="glass">
-<button class="btn" id="sound">SOUND ON</button><button class="btn" id="reset">RESET VIEW</button><button class="btn" id="full">FULLSCREEN</button><button class="btn" id="change">CHANGE VIDEO</button>
+<button class="btn" id="sound" aria-label="Toggle sound" title="Toggle sound"><span class="ico">◖</span><span class="btnText">SOUND</span></button><button class="btn" id="touchMode" aria-label="Switch touch mode" title="Switch between looking and video controls"><span class="ico">⌖</span><span class="btnText">LOOK</span></button><button class="btn" id="focus" aria-label="Face screen" title="Face the cinema screen"><span class="ico">◎</span><span class="btnText">FACE SCREEN</span></button><button class="btn" id="reset" aria-label="Return to centre seat" title="Return to centre seat"><span class="ico">↺</span><span class="btnText">SEAT</span></button><button class="btn" id="full" aria-label="Fullscreen" title="Fullscreen"><span class="ico">⛶</span><span class="btnText">FULL</span></button><button class="btn" id="change" aria-label="Change video" title="Change video"><span class="ico">⇄</span><span class="btnText">VIDEO</span></button>
 </div>
+<div id="walkPad" class="glass" aria-label="Walk controls"><button data-move="KeyW" style="grid-column:2;grid-row:1" aria-label="Walk forward">↑</button><button data-move="KeyA" style="grid-column:1;grid-row:2" aria-label="Walk left">←</button><button data-move="KeyS" style="grid-column:2;grid-row:2" aria-label="Walk backward">↓</button><button data-move="KeyD" style="grid-column:3;grid-row:2" aria-label="Walk right">→</button></div>
+<div id="orientationTip" class="glass">Rotate your phone for a wider cinema view</div>
 <div id="start">
  <div id="panel" class="glass">
   <div id="eyebrow">A PRIVATE SCREENING ROOM</div>
