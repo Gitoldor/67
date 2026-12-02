@@ -28,6 +28,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050609;col
 .control:active{transform:scale(.97)}
 .control.primary{background:#e8c77b;color:#17130a;border-color:#e8c77b}
 #hint{position:fixed;z-index:9;left:50%;top:76px;transform:translateX(-50%);padding:8px 12px;border-radius:30px;font-size:10px;color:#c9cbd2;white-space:nowrap;pointer-events:none}
+#world{touch-action:none;cursor:grab}#world.dragging{cursor:grabbing}
+#look-help{position:fixed;z-index:9;left:50%;top:112px;transform:translateX(-50%);padding:7px 11px;border-radius:30px;font-size:10px;color:#d8d4ca;white-space:nowrap;pointer-events:none}
+@media(max-width:700px){#look-help{top:101px;font-size:9px}}
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:rgba(3,4,8,.18);backdrop-filter:none;transition:opacity .35s ease}
 #loader.hidden{opacity:0;pointer-events:none}
 #loader-card{width:min(390px,100%);padding:24px;border-radius:20px;text-align:center}
@@ -58,8 +61,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050609;col
  <div id="screening" class="glass"><strong id="media-title">Loading screening…</strong><small id="media-byline">Connecting to the media library</small></div>
 </div>
 <div id="hint" class="glass">A private screening · Only the selected post is loaded</div>
+<div id="look-help" class="glass">DRAG TO LOOK AROUND · WASD TO MOVE</div>
 <div id="toolbar" class="glass">
  <button class="control" id="sound" type="button">SOUND OFF</button>
+ <button class="control" id="reset-view" type="button">RESET VIEW</button>
  <button class="control" id="fullscreen" type="button">FULLSCREEN</button>
  <button class="control primary" id="back" type="button">BACK TO MAP</button>
 </div>
@@ -236,6 +241,61 @@ function setSound(){
  document.getElementById('sound').textContent=isMuted?'SOUND OFF':'SOUND ON';
 }
 document.getElementById('sound').addEventListener('click',setSound);
+
+// Immersive first-person theatre controls: pointer/touch drag to look, WASD to move.
+let yaw=0,pitch=.16,dragging=false,lastPointerX=0,lastPointerY=0;
+const lookWorld=document.getElementById('world');
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function applyView(){
+ if(!camera)return;
+ camera.rotation.order='YXZ';
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
+ camera.rotation.z=0;
+}
+function resetView(){
+ yaw=0;pitch=.16;
+ if(camera){camera.position.set(0,1.65,12.2);applyView()}
+}
+document.getElementById('reset-view').addEventListener('click',resetView);
+lookWorld.addEventListener('pointerdown',event=>{
+ if(event.target!==renderer?.domElement)return;
+ dragging=true;lastPointerX=event.clientX;lastPointerY=event.clientY;
+ lookWorld.classList.add('dragging');
+ try{lookWorld.setPointerCapture(event.pointerId)}catch(_){}
+});
+lookWorld.addEventListener('pointermove',event=>{
+ if(!dragging)return;
+ const dx=event.clientX-lastPointerX,dy=event.clientY-lastPointerY;
+ lastPointerX=event.clientX;lastPointerY=event.clientY;
+ yaw-=dx*.0032;
+ pitch=clamp(pitch-dy*.0028,-.72,.62);
+ applyView();
+});
+function stopLook(){dragging=false;lookWorld.classList.remove('dragging')}
+lookWorld.addEventListener('pointerup',stopLook);
+lookWorld.addEventListener('pointercancel',stopLook);
+lookWorld.addEventListener('lostpointercapture',stopLook);
+const keys=new Set();
+window.addEventListener('keydown',event=>{
+ if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){
+  keys.add(event.code);event.preventDefault();
+ }
+});
+window.addEventListener('keyup',event=>keys.delete(event.code));
+window.addEventListener('blur',()=>{keys.clear();stopLook()});
+function moveCamera(delta){
+ if(!camera||!keys.size)return;
+ const speed=delta*7.2;
+ const forward=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
+ const strafe=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ camera.position.x=clamp(camera.position.x+(fx*forward+rx*strafe)*speed,-15.5,15.5);
+ camera.position.z=clamp(camera.position.z+(fz*forward+rz*strafe)*speed,-13.5,15.2);
+ camera.position.y=clamp(camera.position.y,1.55,5.0);
+}
+
 document.getElementById('fullscreen').addEventListener('click',()=>{
  const target=playerHost.style.display==='block'?playerHost:world;
  if(target.requestFullscreen)target.requestFullscreen().catch(()=>notify('Fullscreen is unavailable in this browser.'));
@@ -282,8 +342,10 @@ function buildScreenGeometry(){
 function makeTheatre(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x07080d);
  scene.fog=new THREE.FogExp2(0x090a10,.014);
- camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);
- camera.position.set(0,3.45,13.2);camera.lookAt(0,7.15,-10.8);
+ camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);
+ camera.position.set(0,1.65,12.2);
+ camera.rotation.order='YXZ';
+ camera.rotation.set(.16,0,0);
  const hemi=new THREE.HemisphereLight(0x8894b8,0x1a1018,1.05);scene.add(hemi);
  const ambient=new THREE.AmbientLight(0x352b37,.6);scene.add(ambient);
  const front=new THREE.PointLight(0xdda95e,28,30,2);front.position.set(0,12,-8);scene.add(front);
@@ -383,10 +445,12 @@ function positionPlayer(){
  const poly=points.map(p=>(((p.x-minX)/w)*100).toFixed(2)+'% '+(((p.y-minY)/h)*100).toFixed(2)+'%').join(',');
  playerHost.style.clipPath='polygon('+poly+')';
 }
-let lastRender=0;
+let lastRender=0,lastMoveTime=0;
 function animate(now){
  requestAnimationFrame(animate);
  if(!renderer||!scene||document.hidden)return;
+ const delta=lastMoveTime?Math.min((now-lastMoveTime)/1000,.05):0;
+ lastMoveTime=now;moveCamera(delta);
  if(now-lastRender<24)return;
  lastRender=now;positionPlayer();renderer.render(scene,camera);
 }
