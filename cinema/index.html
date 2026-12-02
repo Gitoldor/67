@@ -68,7 +68,7 @@ const params=new URLSearchParams(location.search);
 function applyTouchMode(){
  const button=$("touchMode");
  if(!button)return;
- player.style.pointerEvents=videoTouchMode?"auto":"none";
+ player.style.pointerEvents=videoTouchMode&&player.style.opacity==="1"?"auto":"none";
  button.querySelector(".btnText").textContent=videoTouchMode?"LOOK":"VIDEO";
  button.title=videoTouchMode?"Switch back to look-around mode":"Enable YouTube touch controls";
  button.setAttribute("aria-label",videoTouchMode?"Switch to look mode":"Enable video controls");
