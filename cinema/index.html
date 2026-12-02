@@ -115,8 +115,18 @@ function firstValue(row,keys,fallback){
  return fallback||'';
 }
 function getRows(payload,keys){
- for(const key of keys)if(Array.isArray(payload&&payload[key])&&payload[key].length)return payload[key];
- return [];
+ const rows=[],seen=new Set();
+ for(const key of keys){
+  const list=payload&&payload[key];
+  if(!Array.isArray(list))continue;
+  for(const row of list){
+   const identity=String(firstValue(row,['id','short_id','shortId','post_id','postId','media_id','mediaId','url','link','video_url','videoUrl'],''));
+   const unique=identity||key+'-'+rows.length;
+   if(seen.has(unique))continue;
+   seen.add(unique);rows.push(row);
+  }
+ }
+ return rows;
 }
 function normalize(row,kind,index){
  row=row&&typeof row==='object'?row:{};
@@ -161,9 +171,11 @@ async function loadSelectedMedia(){
   if(!response.ok)throw new Error('The media service returned HTTP '+response.status+'.');
   const payload=await response.json();
   if(!payload||payload.success!==true)throw new Error('The media service returned an unexpected response.');
-  const longForms=getRows(payload,['long_forms','longForms']).map((r,i)=>normalize(r,'video',i));
-  const shorts=getRows(payload,['shorts','short_forms','short_videos','reels']).map((r,i)=>normalize(r,'shorts',i));
-  const pool=requestedKind==='shorts'?shorts:requestedKind==='video'||requestedKind==='long_form'?longForms:longForms.concat(shorts);
+  const posts=getRows(payload,['posts']).map((r,i)=>normalize(r,'video',i)).filter(item=>item.url);
+  const longForms=getRows(payload,['long_forms','longForms']).map((r,i)=>normalize(r,'video',i)).filter(item=>item.url);
+  const shorts=getRows(payload,['shorts','short_forms','short_videos','reels']).map((r,i)=>normalize(r,'shorts',i)).filter(item=>item.url);
+  const videos=posts.concat(longForms);
+  const pool=requestedKind==='shorts'||requestedKind==='reel'?shorts:requestedKind==='video'||requestedKind==='long_form'?videos:videos.concat(shorts);
   currentItem=pool.find(item=>String(item.id)===selectedId)||null;
   if(!currentItem){
    showError('Screening not available','This post ID was not found in the live long-form or Shorts database. It may have been removed or is not currently published.');
