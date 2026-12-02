@@ -39,7 +39,7 @@ h1{font-size:27px;letter-spacing:-.05em;margin:10px 0 7px}
 <div id="world" aria-label="Interactive 3D movie theatre"></div>
 <div id="player"></div>
 <div id="top"><div id="logo" class="glass">THE <b>THEATRE</b></div><div id="now" class="glass"><strong id="movieTitle">Your private screening</strong><span>FIRST-PERSON 3D CINEMA</span></div></div>
-<div id="help" class="glass">DRAG TO LOOK AROUND · WASD / ARROWS TO WALK</div>
+<div id="help" class="glass">DRAG TO LOOK · D-PAD / WASD TO WALK · SWITCH TO VIDEO TO TAP PLAYER</div>
 <div id="controls" class="glass">
 <button class="btn" id="sound" aria-label="Toggle sound" title="Toggle sound"><span class="ico">◖</span><span class="btnText">SOUND</span></button><button class="btn" id="touchMode" aria-label="Switch touch mode" title="Switch between looking and video controls"><span class="ico">⌖</span><span class="btnText">LOOK</span></button><button class="btn" id="focus" aria-label="Face screen" title="Face the cinema screen"><span class="ico">◎</span><span class="btnText">FACE SCREEN</span></button><button class="btn" id="reset" aria-label="Return to centre seat" title="Return to centre seat"><span class="ico">↺</span><span class="btnText">SEAT</span></button><button class="btn" id="full" aria-label="Fullscreen" title="Fullscreen"><span class="ico">⛶</span><span class="btnText">FULL</span></button><button class="btn" id="change" aria-label="Change video" title="Change video"><span class="ico">⇄</span><span class="btnText">VIDEO</span></button>
 </div>
@@ -164,10 +164,12 @@ function positionPlayer(){
  player.style.opacity='1';
  player.style.pointerEvents=videoTouchMode?'auto':'none';
 }
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);buildRoom()}catch(e){toast('3D graphics could not start. Try Chrome with WebGL enabled.')}
-function animate(now){requestAnimationFrame(animate);if(!renderer||document.hidden)return;const dt=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now;move(dt);if(now-lastRender<24)return;lastRender=now;positionPlayer();renderer.render(scene,camera)}
+try{renderer=new THREE.WebGLRenderer({antialias:!mobileLayout,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobileLayout?1.2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);buildRoom()}catch(e){toast('3D graphics could not start. Try Chrome with WebGL enabled.')}
+function animate(now){requestAnimationFrame(animate);if(!renderer||document.hidden)return;const dt=lastTime?Math.min((now-lastTime)/1000,.06):0;lastTime=now;move(dt);const frameStep=mobileLayout?33:20;if(now-lastRender<frameStep)return;lastRender=now;positionPlayer();renderer.render(scene,camera)}
 if(renderer)requestAnimationFrame(animate);
-window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));positionPlayer()});
+window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobileLayout?1.2:1.5));positionPlayer()});
+document.addEventListener('visibilitychange',()=>{lastTime=0;if(!document.hidden&&renderer)positionPlayer()});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);positionPlayer()},180));
 const initial=params.get('v')||params.get('video')||params.get('youtube');if(initial){$('url').value=initial;play(initial)}
 })();
 </script>
