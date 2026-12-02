@@ -11,7 +11,7 @@
 #world{position:fixed;inset:0;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#29202a,#09090e 72%)}
 #world canvas{display:block;width:100%;height:100%}
 .glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 38px #0007}
-#player{position:fixed;z-index:4;display:none;overflow:hidden;background:#000;transform:translateZ(0);box-shadow:0 0 65px #000c}
+#player{position:fixed;z-index:4;display:none;overflow:hidden;background:#000;opacity:0;pointer-events:none;box-shadow:0 0 65px #000c}
 #player iframe{width:100%;height:100%;display:block;border:0}
 #top{position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 #logo,#now{border-radius:13px;padding:10px 13px;pointer-events:auto}
@@ -121,8 +121,8 @@ function buildRoom(){
 function positionPlayer(){
  if(!renderer||!camera||!screenCorners.length)return;
  const projected=screenCorners.map(v=>{const p=v.clone().project(camera);return{x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,z:p.z}});
- if(projected.some(p=>p.z>1)||projected.every(p=>p.x<0)||projected.every(p=>p.x>innerWidth)||projected.every(p=>p.y<0)||projected.every(p=>p.y>innerHeight)){player.style.display='none';return}
- player.style.display='block';const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x)),minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y)),w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
+ if(projected.some(p=>p.z>1)||projected.every(p=>p.x<0)||projected.every(p=>p.x>innerWidth)||projected.every(p=>p.y<0)||projected.every(p=>p.y>innerHeight)){player.style.opacity='0';player.style.pointerEvents='none';return}
+ player.style.display='block';player.style.opacity='1';player.style.pointerEvents='auto';const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x)),minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y)),w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
  player.style.left=minX+'px';player.style.top=minY+'px';player.style.width=w+'px';player.style.height=h+'px';
  player.style.clipPath='polygon('+projected.map(p=>((p.x-minX)/w*100).toFixed(2)+'% '+((p.y-minY)/h*100).toFixed(2)+'%').join(',')+')';
 }
