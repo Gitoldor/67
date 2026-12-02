@@ -119,7 +119,7 @@ function buildRoom(){
  buildScreen();
 }
 function positionPlayer(){
- if(!renderer||!camera||!screenCorners.length||player.style.display==='none')return;
+ if(!renderer||!camera||!screenCorners.length)return;
  const projected=screenCorners.map(v=>{const p=v.clone().project(camera);return{x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,z:p.z}});
  if(projected.some(p=>p.z>1)||projected.every(p=>p.x<0)||projected.every(p=>p.x>innerWidth)||projected.every(p=>p.y<0)||projected.every(p=>p.y>innerHeight)){player.style.display='none';return}
  player.style.display='block';const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x)),minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y)),w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
