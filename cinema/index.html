@@ -137,19 +137,32 @@ function buildRoom(){
  buildScreen();
 }
 function positionPlayer(){
- if(!renderer||!camera||!screenCorners.length)return;
- // Camera transforms must be current before projecting the theatre screen.
+ if(!renderer||!camera||!screenCorners.length||!frame)return;
+ // Keep the YouTube iframe mounted and un-clipped. Live clip-path updates
+ // can make Android's iframe compositor leave a permanent black rectangle.
  camera.updateMatrixWorld(true);
- camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
- const center=new THREE.Vector3(0,7.3,-11.29);
+ const screenCenter=new THREE.Vector3(0,7.3,-11.29);
  const viewDir=new THREE.Vector3();camera.getWorldDirection(viewDir);
- const toScreen=center.clone().sub(camera.position).normalize();
- if(viewDir.dot(toScreen)<=0.015){player.style.opacity='0';player.style.pointerEvents='none';return}
- const projected=screenCorners.map(v=>{const p=v.clone().project(camera);return{x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,z:p.z}});
- if(projected.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z>1)||projected.every(p=>p.x<0)||projected.every(p=>p.x>innerWidth)||projected.every(p=>p.y<0)||projected.every(p=>p.y>innerHeight)){player.style.opacity='0';player.style.pointerEvents='none';return}
- player.style.display='block';player.style.opacity='1';player.style.pointerEvents='auto';const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x)),minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y)),w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
- player.style.left=minX+'px';player.style.top=minY+'px';player.style.width=w+'px';player.style.height=h+'px';
- player.style.clipPath='polygon('+projected.map(p=>((p.x-minX)/w*100).toFixed(2)+'% '+((p.y-minY)/h*100).toFixed(2)+'%').join(',')+')';
+ const toScreen=screenCenter.clone().sub(camera.position).normalize();
+ // The screen faces the audience (+Z), so never show its video from behind.
+ if(camera.position.z<=-10.9||viewDir.dot(toScreen)<0.20){player.style.opacity='0';player.style.pointerEvents='none';return}
+ const rect=renderer.domElement.getBoundingClientRect();
+ const projected=screenCorners.map(v=>{const p=v.clone().project(camera);return{x:rect.left+(p.x+1)*rect.width/2,y:rect.top+(1-p.y)*rect.height/2,z:p.z}});
+ if(projected.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z>1||p.z<-1)){player.style.opacity='0';player.style.pointerEvents='none';return}
+ const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x));
+ const minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
+ if(maxX<=rect.left||minX>=rect.right||maxY<=rect.top||minY>=rect.bottom){player.style.opacity='0';player.style.pointerEvents='none';return}
+ const boundW=maxX-minX,boundH=maxY-minY;
+ // Fit a simple 16:9 rectangle inside the projected screen bounds.
+ const w=Math.max(1,Math.min(boundW,boundH*16/9)),h=w*9/16;
+ const cx=projected.reduce((sum,p)=>sum+p.x,0)/4;
+ const cy=projected.reduce((sum,p)=>sum+p.y,0)/4;
+ player.style.left=(cx-w/2)+'px';
+ player.style.top=(cy-h/2)+'px';
+ player.style.width=w+'px';
+ player.style.height=h+'px';
+ player.style.opacity='1';
+ player.style.pointerEvents=videoTouchMode?'auto':'none';
 }
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;world.appendChild(renderer.domElement);buildRoom()}catch(e){toast('3D graphics could not start. Try Chrome with WebGL enabled.')}
 function animate(now){requestAnimationFrame(animate);if(!renderer||document.hidden)return;const dt=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now;move(dt);if(now-lastRender<24)return;lastRender=now;positionPlayer();renderer.render(scene,camera)}
