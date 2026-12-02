@@ -61,8 +61,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),world=$('world'),player=$('player');
-let renderer,scene,camera,screenCorners=[],frame=null,muted=false,yaw=0,pitch=.11,drag=false,lastX=0,lastY=0,lastTime=0,lastRender=0;
+let renderer,scene,camera,screenCorners=[],frame=null,muted=false,yaw=0,pitch=.11,drag=false,lastX=0,lastY=0,lastTime=0,lastRender=0,videoTouchMode=false;
+const isTouch=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0;
+const mobileLayout=matchMedia("(max-width:760px)").matches||isTouch;
 const params=new URLSearchParams(location.search);
+function applyTouchMode(){
+ const button=$("touchMode");
+ if(!button)return;
+ player.style.pointerEvents=videoTouchMode?"auto":"none";
+ button.querySelector(".btnText").textContent=videoTouchMode?"LOOK":"VIDEO";
+ button.title=videoTouchMode?"Switch back to look-around mode":"Enable YouTube touch controls";
+ button.setAttribute("aria-label",videoTouchMode?"Switch to look mode":"Enable video controls");
+}
+videoTouchMode=!isTouch;
 function getVideoId(value){
  const s=String(value||'').trim();if(/^[\w-]{11}$/.test(s))return s;
  try{const u=new URL(s),h=u.hostname.replace(/^www\./,'').toLowerCase();if(h==='youtu.be')return u.pathname.split('/').filter(Boolean)[0]||'';if(h.endsWith('youtube.com')||h==='youtube-nocookie.com'){if(u.searchParams.get('v'))return u.searchParams.get('v');const p=u.pathname.split('/').filter(Boolean),i=p.findIndex(x=>['embed','shorts','live'].includes(x));if(i>=0)return p[i+1]||''}}catch(e){}return '';
@@ -73,15 +84,18 @@ function play(value){
  const url=new URL('https://www.youtube.com/embed/'+encodeURIComponent(id));
  url.searchParams.set('autoplay','1');url.searchParams.set('mute','0');url.searchParams.set('playsinline','1');url.searchParams.set('rel','0');url.searchParams.set('controls','1');url.searchParams.set('enablejsapi','1');url.searchParams.set('origin',location.origin);
  const f=document.createElement('iframe');f.src=url.href;f.title='YouTube cinema screen';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';f.allowFullscreen=true;
- player.replaceChildren(f);frame=f;player.style.display='block';$('start').classList.add('hidden');$('movieTitle').textContent='Now playing · '+id;positionPlayer();
+ player.replaceChildren(f);frame=f;applyTouchMode();player.style.opacity="0";$('start').classList.add('hidden');$('movieTitle').textContent='Now playing · '+id;positionPlayer();
  const next=new URL(location.href);next.searchParams.set('v',id);history.replaceState({},'',next);
 }
 $('startBtn').onclick=()=>play($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')play($('url').value)});
 $('change').onclick=()=>{$('start').classList.remove('hidden');$('url').value='';$('url').focus()};
-$('sound').onclick=()=>{muted=!muted;if(frame){try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:muted?'mute':'unMute',args:[]}), 'https://www.youtube.com')}catch(e){}}$('sound').textContent=muted?'SOUND OFF':'SOUND ON'};
+$('sound').onclick=()=>{muted=!muted;if(frame){try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:muted?'mute':'unMute',args:[]}), 'https://www.youtube.com')}catch(e){}}$('sound').querySelector('.btnText').textContent=muted?'MUTED':'SOUND'};
+$('touchMode').onclick=()=>{videoTouchMode=!videoTouchMode;applyTouchMode()};
+$('focus').onclick=()=>faceScreen();
 $('full').onclick=()=>{const el=document.documentElement;if(!document.fullscreenElement)el.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable'));else document.exitFullscreen?.()};
-function reset(){yaw=0;pitch=.11;if(camera){camera.position.set(0,1.65,11.8);applyLook()}}
+function faceScreen(){if(!camera)return;const dx=-camera.position.x,dz=-11.29-camera.position.z,dy=7.3-camera.position.y;yaw=Math.atan2(-dx,-dz);pitch=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.85,.65);applyLook()}
+function reset(){if(camera){camera.position.set(0,1.65,11.8);faceScreen()}}
 $('reset').onclick=reset;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function applyLook(){camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
