@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0f0f0f">
   <title>Image uploader · 67</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root{color-scheme:dark;--bg:#0f0f0f;--panel:#181818;--panel2:#222;--line:#303030;--muted:#aaa;--white:#fff;--red:#ff3030}
     *{box-sizing:border-box}
@@ -31,8 +32,7 @@
     .preview{display:none;width:100%;max-height:330px;object-fit:contain;border-radius:15px;background:#090909;margin-top:12px}
     .file-meta{display:none;color:#bcbcbc;font-size:12px;margin-top:9px;word-break:break-word}
     .field-label{display:block;font-size:12px;color:#bdbdbd;margin:18px 0 8px}
-    .token{width:100%;background:#101010;color:#fff;border:1px solid #363636;border-radius:12px;padding:13px 14px;outline:none;font-size:13px}
-    .token:focus{border-color:#aaa}
+    .auth{display:grid;gap:10px;margin-top:18px}.auth-note{font-size:12px;color:#aaa;line-height:1.5}.google-btn{width:100%;min-height:48px;border:1px solid #444;border-radius:13px;background:#fff;color:#111;font-size:14px;font-weight:750;cursor:pointer}.signed{display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #343434;border-radius:12px;background:#111;font-size:12px}.signed button{border:1px solid #444;background:#242424;color:#fff;border-radius:9px;padding:8px 10px;font-size:11px}
     .action{width:100%;border:0;border-radius:13px;background:#fff;color:#111;font-size:14px;font-weight:800;padding:15px;margin-top:15px;cursor:pointer;transition:transform .16s,opacity .16s}
     .action:active{transform:scale(.985)}
     .action:disabled{opacity:.45;cursor:not-allowed}
@@ -82,8 +82,11 @@
       <img class="preview" id="preview" alt="Selected image preview">
       <div class="file-meta" id="fileMeta"></div>
 
-      <label class="field-label" for="accessKey">Private uploader access key</label>
-      <input class="token" id="accessKey" type="password" autocomplete="off" placeholder="Paste the access key provided to you">
+      <div class="auth" id="authPanel">
+        <div class="auth-note">Sign in with your authorised Google account. Your private server key never leaves Render.</div>
+        <div id="googleButton"></div>
+        <div class="signed" id="signedIn"><span id="signedEmail"></span><button id="signOut" type="button">Sign out</button></div>
+      </div>
       <button class="action" id="upload" type="button" disabled>Upload image</button>
       <div class="status" id="status" role="status" aria-live="polite"></div>
 
@@ -96,22 +99,22 @@
 
     <div class="section-head">
       <h2>Saved uploads</h2>
-      <span id="historyCount">Connect to load history</span>
+      <span id="historyCount">Sign in to load history</span>
     </div>
-    <div class="history" id="history"><div class="empty">Enter your private access key to view saved images.</div></div>
+    <div class="history" id="history"><div class="empty">Sign in with your authorised Google account to view saved images.</div></div>
     <p class="foot">Images are hosted by BasePic. Their direct URLs and upload details are stored in your Cloudflare D1 database through your private Render API.</p>
   </main>
 
   <script>
     (() => {
       const API = "https://sawantwadi-read-api.onrender.com";
+      const GOOGLE_CLIENT_ID = "89011073863-98b4vrionc2nvimj6ffec9b99qi6qjdt.apps.googleusercontent.com";
       const MAX_SIZE = 16 * 1024 * 1024;
       const fileInput = document.getElementById("file");
       const drop = document.getElementById("drop");
       const choose = document.getElementById("choose");
       const preview = document.getElementById("preview");
       const fileMeta = document.getElementById("fileMeta");
-      const tokenInput = document.getElementById("accessKey");
       const uploadButton = document.getElementById("upload");
       const statusBox = document.getElementById("status");
       const resultBox = document.getElementById("result");
@@ -119,8 +122,14 @@
       const resultUrl = document.getElementById("resultUrl");
       const historyBox = document.getElementById("history");
       const historyCount = document.getElementById("historyCount");
+      const googleButton = document.getElementById("googleButton");
+      const signedIn = document.getElementById("signedIn");
+      const signedEmail = document.getElementById("signedEmail");
+      const signOut = document.getElementById("signOut");
       let selectedFile = null;
       let latestUrl = "";
+      let sessionToken = sessionStorage.getItem("67_image_session") || "";
+      let sessionEmail = sessionStorage.getItem("67_image_email") || "";
 
       function setStatus(message, type) {
         statusBox.textContent = message;
@@ -152,27 +161,52 @@
         preview.style.display = "block";
         fileMeta.textContent = file.name + " · " + formatBytes(file.size);
         fileMeta.style.display = "block";
-        uploadButton.disabled = !tokenInput.value.trim();
-      }
-      function getToken() {
-        return tokenInput.value.trim();
+        uploadButton.disabled = !sessionToken;
       }
       async function requestJson(path, options = {}) {
         const response = await fetch(API + path, {
           ...options,
           headers: {
             ...(options.headers || {}),
-            "Authorization": "Bearer " + getToken()
+            ...(sessionToken ? { "X-Image-Session": sessionToken } : {})
           }
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.success) throw new Error(data.error || "Request failed (" + response.status + ")");
         return data;
       }
+      function applySignedIn() {
+        const active = Boolean(sessionToken && sessionEmail);
+        googleButton.style.display = active ? "none" : "block";
+        signedIn.style.display = active ? "flex" : "none";
+        signedEmail.textContent = active ? sessionEmail : "";
+        uploadButton.disabled = !selectedFile || !active;
+      }
+      async function signIn(response) {
+        try {
+          setStatus("Verifying your Google account…");
+          const result = await fetch(API + "/image-upload-auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ credential: response.credential })
+          });
+          const data = await result.json().catch(() => ({}));
+          if (!result.ok || !data.success) throw new Error(data.error || "This Google account is not authorised.");
+          sessionToken = data.sessionToken;
+          sessionEmail = data.email;
+          sessionStorage.setItem("67_image_session", sessionToken);
+          sessionStorage.setItem("67_image_email", sessionEmail);
+          applySignedIn();
+          setStatus("Signed in securely. Your upload history is ready.", "success");
+          await loadHistory();
+        } catch (error) {
+          setStatus(error.message || "Sign-in failed.", "error");
+        }
+      }
       async function loadHistory() {
-        if (!getToken()) {
-          historyBox.innerHTML = '<div class="empty">Enter your private access key to view saved images.</div>';
-          historyCount.textContent = "Access key required";
+        if (!sessionToken) {
+          historyBox.innerHTML = '<div class="empty">Sign in with your authorised Google account to view saved images.</div>';
+          historyCount.textContent = "Sign-in required";
           return;
         }
         historyBox.innerHTML = '<div class="empty">Loading saved uploads…</div>';
@@ -213,7 +247,8 @@
             historyBox.append(row);
           });
         } catch (error) {
-          historyBox.innerHTML = '<div class="empty">Could not load history. Check the access key and try again.</div>';
+          if (error.message.includes("session") || error.message.includes("authorised") || error.message.includes("Sign in")) signOutUser();
+          historyBox.innerHTML = '<div class="empty">Could not load history. Please sign in again.</div>';
           historyCount.textContent = "Not connected";
         }
       }
@@ -226,6 +261,14 @@
         } catch (_) {
           setStatus("Copy is unavailable in this browser. Select the link manually.", "error");
         }
+      }
+      function signOutUser() {
+        sessionToken = "";
+        sessionEmail = "";
+        sessionStorage.removeItem("67_image_session");
+        sessionStorage.removeItem("67_image_email");
+        applySignedIn();
+        loadHistory();
       }
 
       choose.addEventListener("click", () => fileInput.click());
@@ -248,13 +291,10 @@
         drop.classList.remove("drag");
       }));
       drop.addEventListener("drop", event => setFile(event.dataTransfer.files && event.dataTransfer.files[0]));
-      tokenInput.addEventListener("input", () => {
-        uploadButton.disabled = !selectedFile || !getToken();
-        historyCount.textContent = getToken() ? "Tap to connect" : "Access key required";
-      });
+      signOut.addEventListener("click", signOutUser);
 
       uploadButton.addEventListener("click", async () => {
-        if (!selectedFile || !getToken()) return;
+        if (!selectedFile || !sessionToken) return;
         uploadButton.disabled = true;
         uploadButton.textContent = "Uploading…";
         resultBox.style.display = "none";
@@ -280,14 +320,21 @@
           setStatus(error.message || "Upload failed. Try again.", "error");
         } finally {
           uploadButton.textContent = "Upload image";
-          uploadButton.disabled = !selectedFile || !getToken();
+          uploadButton.disabled = !selectedFile || !sessionToken;
         }
       });
-
       document.getElementById("copyLatest").addEventListener("click", event => {
         if (latestUrl) copyText(latestUrl, event.currentTarget);
       });
-      tokenInput.addEventListener("change", loadHistory);
+
+      function initialiseGoogle() {
+        if (!window.google || !google.accounts || !google.accounts.id) return setTimeout(initialiseGoogle, 300);
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: signIn, auto_select: false });
+        google.accounts.id.renderButton(googleButton, { theme: "outline", size: "large", shape: "pill", text: "signin_with", width: 280 });
+      }
+      applySignedIn();
+      initialiseGoogle();
+      if (sessionToken) loadHistory();
     })();
   </script>
 </body>
