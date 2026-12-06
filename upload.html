@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Image uploader · 67</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0f0f0f;--panel:#181818;--panel2:#222;--line:#303030;--muted:#aaa;--white:#fff;--red:#ff3030}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+    button,input{font:inherit}
+    .wrap{width:min(100%,520px);margin:0 auto;padding:22px 0 42px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .brand{font-size:19px;font-weight:800;letter-spacing:-.7px}
+    .brand span{color:#ff3030}
+    .back{color:#bbb;text-decoration:none;font-size:13px}
+    h1{font-size:30px;letter-spacing:-1.2px;line-height:1.08;margin:0 0 9px}
+    .sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 23px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:16px;margin-bottom:14px}
+    .drop{min-height:210px;border:1.5px dashed #505050;border-radius:17px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;cursor:pointer;background:#141414;transition:border-color .18s,background .18s}
+    .drop.drag{border-color:#fff;background:#202020}
+    .drop-inner{display:flex;align-items:center;flex-direction:column;gap:10px}
+    .upload-icon{width:48px;height:48px;border-radius:16px;background:#292929;display:grid;place-items:center}
+    .upload-icon svg{width:23px;height:23px}
+    .drop strong{font-size:15px}
+    .drop small{color:var(--muted);font-size:12px}
+    .choose{border:0;border-radius:999px;background:#fff;color:#111;padding:10px 17px;font-size:13px;font-weight:750;margin-top:3px}
+    input[type=file]{display:none}
+    .preview{display:none;width:100%;max-height:330px;object-fit:contain;border-radius:15px;background:#090909;margin-top:12px}
+    .file-meta{display:none;color:#bcbcbc;font-size:12px;margin-top:9px;word-break:break-word}
+    .field-label{display:block;font-size:12px;color:#bdbdbd;margin:18px 0 8px}
+    .token{width:100%;background:#101010;color:#fff;border:1px solid #363636;border-radius:12px;padding:13px 14px;outline:none;font-size:13px}
+    .token:focus{border-color:#aaa}
+    .action{width:100%;border:0;border-radius:13px;background:#fff;color:#111;font-size:14px;font-weight:800;padding:15px;margin-top:15px;cursor:pointer;transition:transform .16s,opacity .16s}
+    .action:active{transform:scale(.985)}
+    .action:disabled{opacity:.45;cursor:not-allowed}
+    .status{display:none;border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.45;margin-top:13px;background:#242424;color:#e9e9e9;word-break:break-word}
+    .status.error{background:#311c1c;color:#ffc7c7}
+    .status.success{background:#1d2c22;color:#c8f7d7}
+    .result{display:none;margin-top:14px;padding:14px;border:1px solid #3a3a3a;border-radius:15px;background:#111}
+    .result img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#080808;margin-bottom:12px}
+    .url{display:block;color:#bfcfff;font-size:12px;line-height:1.5;overflow-wrap:anywhere;text-decoration:none}
+    .copy{border:1px solid #414141;background:#222;color:white;border-radius:10px;padding:10px 13px;margin-top:11px;font-size:12px;font-weight:700}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 12px}
+    .section-head h2{font-size:16px;margin:0}
+    .section-head span{font-size:11px;color:var(--muted)}
+    .history{display:grid;gap:9px}
+    .history-item{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0}
+    .history-item img{width:62px;height:62px;object-fit:cover;background:#090909;border-radius:10px}
+    .history-name{font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .history-link{display:block;color:#aaa;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;text-decoration:none}
+    .history-copy{border:1px solid #414141;background:#222;color:white;border-radius:9px;padding:9px;font-size:11px}
+    .empty{border:1px solid var(--line);border-radius:15px;padding:18px;color:#999;font-size:12px;text-align:center;background:#161616}
+    .foot{font-size:11px;line-height:1.5;color:#777;text-align:center;margin-top:22px}
+    @media(min-width:560px){.wrap{padding-top:34px}.panel{padding:20px}h1{font-size:34px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand">67<span>.</span></div>
+      <a class="back" href="./index.html">Back to home</a>
+    </header>
+
+    <h1>Image uploader</h1>
+    <p class="sub">Upload an image to BasePic and save its direct link to your database automatically.</p>
+
+    <section class="panel">
+      <input id="file" type="file" accept="image/*">
+      <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose an image">
+        <div class="drop-inner">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          </div>
+          <strong>Drop an image here</strong>
+          <small>or choose a file · JPG, PNG, WebP, GIF</small>
+          <button class="choose" id="choose" type="button">Choose image</button>
+        </div>
+      </div>
+      <img class="preview" id="preview" alt="Selected image preview">
+      <div class="file-meta" id="fileMeta"></div>
+
+      <label class="field-label" for="accessKey">Private uploader access key</label>
+      <input class="token" id="accessKey" type="password" autocomplete="off" placeholder="Paste the access key provided to you">
+      <button class="action" id="upload" type="button" disabled>Upload image</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <div class="result" id="result">
+        <img id="resultImage" alt="Uploaded image">
+        <a class="url" id="resultUrl" target="_blank" rel="noopener noreferrer"></a>
+        <button class="copy" id="copyLatest" type="button">Copy direct link</button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Saved uploads</h2>
+      <span id="historyCount">Connect to load history</span>
+    </div>
+    <div class="history" id="history"><div class="empty">Enter your private access key to view saved images.</div></div>
+    <p class="foot">Images are hosted by BasePic. Their direct URLs and upload details are stored in your Cloudflare D1 database through your private Render API.</p>
+  </main>
+
+  <script>
+    (() => {
+      const API = "https://sawantwadi-read-api.onrender.com";
+      const MAX_SIZE = 16 * 1024 * 1024;
+      const fileInput = document.getElementById("file");
+      const drop = document.getElementById("drop");
+      const choose = document.getElementById("choose");
+      const preview = document.getElementById("preview");
+      const fileMeta = document.getElementById("fileMeta");
+      const tokenInput = document.getElementById("accessKey");
+      const uploadButton = document.getElementById("upload");
+      const statusBox = document.getElementById("status");
+      const resultBox = document.getElementById("result");
+      const resultImage = document.getElementById("resultImage");
+      const resultUrl = document.getElementById("resultUrl");
+      const historyBox = document.getElementById("history");
+      const historyCount = document.getElementById("historyCount");
+      let selectedFile = null;
+      let latestUrl = "";
+
+      function setStatus(message, type) {
+        statusBox.textContent = message;
+        statusBox.className = "status" + (type ? " " + type : "");
+        statusBox.style.display = "block";
+      }
+      function hideStatus() {
+        statusBox.style.display = "none";
+        statusBox.textContent = "";
+      }
+      function formatBytes(bytes) {
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+      function setFile(file) {
+        hideStatus();
+        resultBox.style.display = "none";
+        if (!file) return;
+        if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
+          setStatus("Choose a supported image file.", "error");
+          return;
+        }
+        if (file.size > MAX_SIZE) {
+          setStatus("This image is larger than 16 MB.", "error");
+          return;
+        }
+        selectedFile = file;
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+        fileMeta.textContent = file.name + " · " + formatBytes(file.size);
+        fileMeta.style.display = "block";
+        uploadButton.disabled = !tokenInput.value.trim();
+      }
+      function getToken() {
+        return tokenInput.value.trim();
+      }
+      async function requestJson(path, options = {}) {
+        const response = await fetch(API + path, {
+          ...options,
+          headers: {
+            ...(options.headers || {}),
+            "Authorization": "Bearer " + getToken()
+          }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.error || "Request failed (" + response.status + ")");
+        return data;
+      }
+      async function loadHistory() {
+        if (!getToken()) {
+          historyBox.innerHTML = '<div class="empty">Enter your private access key to view saved images.</div>';
+          historyCount.textContent = "Access key required";
+          return;
+        }
+        historyBox.innerHTML = '<div class="empty">Loading saved uploads…</div>';
+        try {
+          const data = await requestJson("/image-uploads");
+          const images = Array.isArray(data.images) ? data.images : [];
+          historyCount.textContent = images.length + " saved";
+          if (!images.length) {
+            historyBox.innerHTML = '<div class="empty">No images uploaded yet.</div>';
+            return;
+          }
+          historyBox.replaceChildren();
+          images.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "history-item";
+            const image = document.createElement("img");
+            image.loading = "lazy";
+            image.src = item.image_url;
+            image.alt = item.file_name || "Uploaded image";
+            const detail = document.createElement("div");
+            detail.style.minWidth = "0";
+            const name = document.createElement("div");
+            name.className = "history-name";
+            name.textContent = item.file_name || "Image";
+            const link = document.createElement("a");
+            link.className = "history-link";
+            link.href = item.image_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = item.image_url;
+            detail.append(name, link);
+            const copy = document.createElement("button");
+            copy.className = "history-copy";
+            copy.type = "button";
+            copy.textContent = "Copy";
+            copy.addEventListener("click", () => copyText(item.image_url, copy));
+            row.append(image, detail, copy);
+            historyBox.append(row);
+          });
+        } catch (error) {
+          historyBox.innerHTML = '<div class="empty">Could not load history. Check the access key and try again.</div>';
+          historyCount.textContent = "Not connected";
+        }
+      }
+      async function copyText(value, button) {
+        try {
+          await navigator.clipboard.writeText(value);
+          const old = button.textContent;
+          button.textContent = "Copied";
+          setTimeout(() => button.textContent = old, 1200);
+        } catch (_) {
+          setStatus("Copy is unavailable in this browser. Select the link manually.", "error");
+        }
+      }
+
+      choose.addEventListener("click", () => fileInput.click());
+      drop.addEventListener("click", event => {
+        if (event.target !== choose) fileInput.click();
+      });
+      drop.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener("change", () => setFile(fileInput.files && fileInput.files[0]));
+      ["dragenter", "dragover"].forEach(type => drop.addEventListener(type, event => {
+        event.preventDefault();
+        drop.classList.add("drag");
+      }));
+      ["dragleave", "drop"].forEach(type => drop.addEventListener(type, event => {
+        event.preventDefault();
+        drop.classList.remove("drag");
+      }));
+      drop.addEventListener("drop", event => setFile(event.dataTransfer.files && event.dataTransfer.files[0]));
+      tokenInput.addEventListener("input", () => {
+        uploadButton.disabled = !selectedFile || !getToken();
+        historyCount.textContent = getToken() ? "Tap to connect" : "Access key required";
+      });
+
+      uploadButton.addEventListener("click", async () => {
+        if (!selectedFile || !getToken()) return;
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Uploading…";
+        resultBox.style.display = "none";
+        setStatus("Uploading to BasePic, then saving the link to your database…");
+        try {
+          const form = new FormData();
+          form.append("image", selectedFile, selectedFile.name);
+          const data = await requestJson("/image-upload", { method: "POST", body: form });
+          const image = data.image;
+          latestUrl = image.image_url;
+          resultImage.src = latestUrl;
+          resultUrl.href = latestUrl;
+          resultUrl.textContent = latestUrl;
+          resultBox.style.display = "block";
+          setStatus("Upload complete. The direct image link has been saved to your database.", "success");
+          await loadHistory();
+          selectedFile = null;
+          fileInput.value = "";
+          uploadButton.disabled = true;
+          preview.style.display = "none";
+          fileMeta.style.display = "none";
+        } catch (error) {
+          setStatus(error.message || "Upload failed. Try again.", "error");
+        } finally {
+          uploadButton.textContent = "Upload image";
+          uploadButton.disabled = !selectedFile || !getToken();
+        }
+      });
+
+      document.getElementById("copyLatest").addEventListener("click", event => {
+        if (latestUrl) copyText(latestUrl, event.currentTarget);
+      });
+      tokenInput.addEventListener("change", loadHistory);
+    })();
+  </script>
+</body>
+</html>
