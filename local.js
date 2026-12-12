@@ -11,7 +11,7 @@
  ];
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  const state={category:"All",savedOnly:false,query:"",profiles:readList(STORAGE.profiles),saved:readList(STORAGE.saved),fuse:null,toastTimer:0};
- function readList(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
+ function readList(key){try{const current=localStorage.getItem(key);const legacyKey=key.replace("-v3","-v2");const raw=current===null?localStorage.getItem(legacyKey):current;const v=JSON.parse(raw||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
  function writeList(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function allListings(){return[...state.profiles,...examples]}
  function buildSearchIndex(){if(typeof window.Fuse!=="function"){state.fuse=null;return}state.fuse=new window.Fuse(allListings(),{keys:[{name:"name",weight:.36},{name:"service",weight:.30},{name:"category",weight:.16},{name:"area",weight:.13},{name:"description",weight:.05}],threshold:.34,ignoreLocation:true,minMatchCharLength:2})}
