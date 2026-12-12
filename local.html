@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<title>THE12 Local — Find help nearby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f7f5;--paper:#fff;--ink:#151515;--muted:#777873;--line:#e9e9e5;--soft:#f0f0ed;--accent:#20211f;--green:#236c4a;--radius:23px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}.app{max-width:760px;min-height:100svh;margin:auto;padding:0 18px 108px}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.7px;font-size:18px}.brand-mark{height:29px;width:29px;border-radius:10px;background:#171817;color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:-.7px}.top-actions{display:flex;gap:9px}.icon-btn{width:39px;height:39px;border:1px solid var(--line);border-radius:50%;background:#fff;display:grid;place-items:center;color:#222}.icon-btn svg{width:18px;height:18px}.hero{padding:24px 0 20px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.4px;color:#777;text-transform:uppercase}.hero h1{font-size:clamp(35px,8vw,53px);line-height:1.02;letter-spacing:-2.6px;margin:12px 0 10px;font-weight:800}.hero h1 span{color:#858680}.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.location{display:inline-flex;align-items:center;gap:6px;margin-top:15px;padding:8px 11px;background:#fff;border:1px solid var(--line);border-radius:30px;font-size:12px;font-weight:650}.location svg{width:14px;height:14px}.search-wrap{position:relative;margin:5px 0 18px}.search-wrap svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#777}.search{width:100%;height:55px;border:1px solid #e5e5e0;border-radius:18px;background:#fff;padding:0 16px 0 46px;font:500 14px Inter;outline:none;box-shadow:0 4px 18px #00000005}.search:focus{border-color:#aaa}.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px}.section-head h2{font-size:17px;letter-spacing:-.5px;margin:0;font-weight:750}.subtle{font-size:12px;color:var(--muted)}.categories{display:flex;gap:9px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}.categories::-webkit-scrollbar{display:none}.cat{flex-shrink:0;border:1px solid var(--line);border-radius:30px;background:#fff;padding:10px 14px;font:600 12px Inter;color:#4f504c;cursor:pointer;transition:.18s}.cat.active{background:#191a18;border-color:#191a18;color:white}.featured{background:#191a18;color:#fff;border-radius:26px;padding:19px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;position:relative}.featured:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff18;border-radius:50%;right:42px;top:-85px;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05}.featured-copy{position:relative;z-index:1}.featured .mini{font-size:10px;color:#c7c8c2;letter-spacing:1.2px;font-weight:700}.featured h3{font-size:20px;line-height:1.2;letter-spacing:-.7px;margin:8px 0 6px}.featured p{font-size:12px;color:#c5c6c0;margin:0;line-height:1.5}.featured button{position:relative;z-index:1;flex-shrink:0;border:0;border-radius:30px;background:#fff;color:#171817;padding:11px 14px;font:700 11px Inter}.listings{display:grid;gap:11px}.listing{background:#fff;border:1px solid var(--line);border-radius:21px;padding:14px;display:flex;gap:13px;align-items:center}.avatar{width:53px;height:53px;border-radius:17px;display:grid;place-items:center;background:#f0f0ec;color:#3f403b;font-size:17px;font-weight:750;flex-shrink:0}.listing-main{min-width:0;flex:1}.listing-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.listing-title strong{font-size:14px;letter-spacing:-.2px}.verified{width:14px;height:14px;border-radius:50%;background:#e8f4ed;color:#236c4a;display:grid;place-items:center;font-size:9px;font-weight:800}.listing-meta{font-size:11px;color:var(--muted);margin-top:5px}.listing-note{font-size:11px;color:#555650;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.listing-actions{display:flex;flex-direction:column;gap:7px}.call{border:0;border-radius:12px;background:#191a18;color:#fff;padding:10px 12px;font:650 11px Inter;white-space:nowrap}.more{border:1px solid var(--line);border-radius:12px;background:#fff;color:#555;padding:8px 12px;font:600 10px Inter}.empty{padding:28px 14px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #ddd;border-radius:18px;font-size:13px}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.how-card{padding:13px 11px;background:#fff;border:1px solid var(--line);border-radius:17px}.how-card b{display:block;font-size:12px;margin:8px 0 5px}.how-card p{margin:0;font-size:10px;line-height:1.5;color:var(--muted)}.step{width:25px;height:25px;border-radius:9px;background:#f0f0ed;display:grid;place-items:center;font-size:11px;font-weight:750}.footer-note{margin:22px 0 0;text-align:center;font-size:10px;color:#969791;line-height:1.6}.bottom-bar{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#ffffffeb;backdrop-filter:blur(18px);border-top:1px solid #e9e9e5}.bottom-inner{max-width:724px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.bottom-inner small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}.bottom-inner strong{font-size:13px}.add-btn{border:0;background:#191a18;color:#fff;border-radius:15px;padding:14px 18px;font:700 12px Inter;display:flex;align-items:center;gap:8px}.add-btn svg{width:15px;height:15px}.modal-backdrop{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:flex-end;justify-content:center;padding:15px}.modal-backdrop.show{display:flex}.modal{width:min(100%,520px);max-height:90svh;overflow:auto;background:#fff;border-radius:27px;padding:22px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.modal-head h2{font-size:20px;letter-spacing:-.7px;margin:0}.close{border:0;background:#f0f0ed;border-radius:50%;width:34px;height:34px;font-size:19px}.field{display:block;margin:13px 0}.field span{display:block;font-size:11px;font-weight:700;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px;background:#fafaf8;font:13px Inter;outline:none}.field textarea{min-height:75px;resize:vertical}.plan-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.plan{border:1px solid var(--line);border-radius:15px;padding:13px;background:#fff;text-align:left}.plan.selected{border:1.5px solid #222;background:#f7f7f4}.plan b{font-size:14px}.plan small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.submit{width:100%;border:0;border-radius:15px;background:#191a18;color:#fff;padding:15px;font:700 13px Inter;margin-top:14px}.disclaimer{font-size:10px;color:#858680;line-height:1.5;margin-top:11px}
+@media(min-width:650px){.app{padding-left:26px;padding-right:26px}.hero{padding-top:36px}.listings{grid-template-columns:1fr 1fr}.listing{align-items:flex-start}.listing-actions{align-self:center}}
+@media(max-width:380px){.app{padding-left:14px;padding-right:14px}.how{gap:6px}.how-card{padding:11px 8px}.featured{padding:16px}.featured h3{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">12</span> THE12 <span style="font-weight:500;color:#858680">/ Local</span></div>
+  <div class="top-actions">
+    <button class="icon-btn" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+  </div>
+</header>
+<section class="hero">
+  <div class="eyebrow">Your neighbourhood, connected</div>
+  <h1>Good people.<br><span>Nearby help.</span></h1>
+  <p>Find local services, contact people directly, and support the people who make Sawantwadi work.</p>
+  <div class="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Sawantwadi, Maharashtra <span style="color:#aaa">·</span> Change area</div>
+</section>
+<div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search" id="search" type="search" placeholder="What do you need help with?" aria-label="Search services"></div>
+<div class="section-head"><h2>Explore services</h2><span class="subtle">Browse nearby</span></div>
+<div class="categories" id="categories">
+  <button class="cat active" data-category="All">All</button><button class="cat" data-category="Transport">Transport</button><button class="cat" data-category="Home">Home</button><button class="cat" data-category="Repairs">Repairs</button><button class="cat" data-category="Learning">Learning</button><button class="cat" data-category="Events">Events</button><button class="cat" data-category="Daily needs">Daily needs</button>
+</div>
+<div class="featured">
+  <div class="featured-copy"><div class="mini">FOR LOCAL WORKERS & STUDENTS</div><h3>Make your work<br>easier to find.</h3><p>Create a simple listing and reach<br>people around Sawantwadi.</p></div>
+  <button id="featureAdd">List your service ↗</button>
+</div>
+<div class="section-head"><h2 id="resultsTitle">People near you</h2><span class="subtle" id="resultCount">6 listings</span></div>
+<div class="listings" id="listings"></div>
+<div class="section-head"><h2>How THE12 Local works</h2></div>
+<div class="how">
+  <div class="how-card"><span class="step">01</span><b>Find a service</b><p>Search by work or category in your area.</p></div>
+  <div class="how-card"><span class="step">02</span><b>Contact directly</b><p>Call or message the provider to discuss.</p></div>
+  <div class="how-card"><span class="step">03</span><b>Get it done</b><p>Agree on price and timing with them.</p></div>
+</div>
+<p class="footer-note">THE12 Local is a sample directory. Listings shown here are demo profiles, not verified providers. Always confirm details and prices directly.</p>
+</div>
+<nav class="bottom-bar"><div class="bottom-inner"><div><small>Are you a local provider?</small><strong>Let more people find your work.</strong></div><button class="add-btn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Add listing</button></div></nav>
+<div class="modal-backdrop" id="modal">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle">List your service</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+    <form id="listingForm">
+      <label class="field"><span>Your name or business name</span><input name="name" required maxlength="45" placeholder="e.g. Rahul Electrical Works"></label>
+      <label class="field"><span>Service category</span><select name="category" required><option value="">Choose a category</option><option>Transport</option><option>Home</option><option>Repairs</option><option>Learning</option><option>Events</option><option>Daily needs</option></select></label>
+      <label class="field"><span>What service do you provide?</span><input name="service" required maxlength="70" placeholder="e.g. Electrician · Home visits"></label>
+      <label class="field"><span>Area you serve</span><input name="area" required maxlength="45" placeholder="e.g. Sawantwadi and nearby"></label>
+      <label class="field"><span>Contact number (demo only)</span><input name="phone" inputmode="tel" maxlength="15" placeholder="Add your number"></label>
+      <label class="field"><span>Short description</span><textarea name="description" maxlength="130" placeholder="Tell people what you can help with"></textarea></label>
+      <div class="field"><span>Choose a sample plan</span><div class="plan-row"><button type="button" class="plan selected" data-plan="Starter"><b>Starter · ₹5/week</b><small>Basic category listing</small></button><button type="button" class="plan" data-plan="Boosted"><b>Boosted · ₹10/week</b><small>Extra visibility in category</small></button></div></div>
+      <button class="submit" type="submit">Preview my listing</button>
+      <p class="disclaimer">Demo only: this form saves to this browser. No payment is collected and no phone number is published or shared. A real launch should verify provider consent and contact details first.</p>
+    </form>
+  </section>
+</div>
+<script>
+const demo=[
+{name:"Ganesh Rickshaw Service",category:"Transport",service:"Rickshaw · Local rides",area:"Sawantwadi town",description:"Local trips and nearby drop-offs.",initials:"GR",featured:true},
+{name:"Maya Home Tuition",category:"Learning",service:"School tuition · Classes 1–8",area:"Moti Talao area",description:"Friendly after-school learning support.",initials:"MT"},
+{name:"Konkan Electric Works",category:"Home",service:"Electrician · Home visits",area:"Sawantwadi and nearby",description:"Small electrical repairs and fitting.",initials:"KE"},
+{name:"Ayaan Mobile Care",category:"Repairs",service:"Mobile phone repair",area:"Main market",description:"Screen, charging and basic phone repairs.",initials:"AM"},
+{name:"Riya Creative Studio",category:"Events",service:"Photography · Small events",area:"Sawantwadi",description:"Portraits and family event photography.",initials:"RC"},
+{name:"Fresh Tiffin Kitchen",category:"Daily needs",service:"Homemade tiffin",area:"Near college road",description:"Home-style lunch by advance order.",initials:"FT"}
+];
+let userListings=[];try{userListings=JSON.parse(localStorage.getItem("the12LocalDemo")||"[]")}catch(e){}
+let category="All";
+const $=id=>document.getElementById(id);
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const all=[...userListings,...demo];
+ const filtered=all.filter(x=>(category==="All"||x.category===category)&&[x.name,x.category,x.service,x.area,x.description].join(" ").toLowerCase().includes(q));
+ $("resultCount").textContent=filtered.length+" listings";
+ $("resultsTitle").textContent=q?"Search results":"People near you";
+ $("listings").innerHTML=filtered.length?filtered.map((x,i)=>'<article class="listing"><div class="avatar">'+escapeHTML(x.initials||x.name.slice(0,2).toUpperCase())+'</div><div class="listing-main"><div class="listing-title"><strong>'+escapeHTML(x.name)+'</strong>'+(x.verified?'<span class="verified" title="Contact details checked">✓</span>':'')+'</div><div class="listing-meta">'+escapeHTML(x.service)+' · '+escapeHTML(x.area)+'</div><div class="listing-note">'+escapeHTML(x.description||"Contact to ask about availability.")+'</div></div><div class="listing-actions"><button class="call" data-contact="'+escapeHTML(x.name)+'">Contact</button><button class="more" data-details="'+escapeHTML(x.name)+'">Details</button></div></article>').join(""):'<div class="empty">No matching services yet.<br>Try another search or category.</div>';
+}
+function escapeHTML(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("search").addEventListener("input",render);
+function openModal(){$("modal").classList.add("show");document.body.style.overflow="hidden"}
+function closeModal(){$("modal").classList.remove("show");document.body.style.overflow=""}
+$("addBtn").onclick=openModal;$("featureAdd").onclick=openModal;$("closeModal").onclick=closeModal;
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+document.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{document.querySelectorAll(".plan").forEach(x=>x.classList.toggle("selected",x===b))});
+$("listingForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);const name=f.get("name").trim();const entry={name,category:f.get("category"),service:f.get("service").trim(),area:f.get("area").trim(),description:f.get("description").trim(),initials:name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(),plan:document.querySelector(".plan.selected").dataset.plan};userListings.unshift(entry);try{localStorage.setItem("the12LocalDemo",JSON.stringify(userListings))}catch(err){}category="All";document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x.dataset.category==="All"));$("search").value="";render();closeModal();e.target.reset();alert("Your sample listing has been added on this device. No payment or public contact details were used.")});
+$("listings").addEventListener("click",e=>{const c=e.target.closest("[data-contact]");const d=e.target.closest("[data-details]");if(c)alert("Demo profile: "+c.dataset.contact+"\nContact details are not connected in this sample.");if(d){const x=[...userListings,...demo].find(v=>v.name===d.dataset.details);if(x)alert(x.name+"\n"+x.service+"\n"+x.area+"\n\n"+(x.description||"No extra details."))}});
+render();
+</script>
+</body>
+</html>
