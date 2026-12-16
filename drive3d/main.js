@@ -55,10 +55,17 @@ export async function bootGame(doc, dependencies = {}) {
     if (destroyed || !ready || doc.hidden) return;
     const delta = previousTime ? Math.min((time - previousTime) / 1000, config.maxFrameDeltaSeconds || 0.05) : 0;
     previousTime = time;
-    vehicleState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds);
+    const nextState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds);
+    const changed = nextState.lngLat[0] !== vehicleState.lngLat[0] ||
+      nextState.lngLat[1] !== vehicleState.lngLat[1] ||
+      nextState.headingRadians !== vehicleState.headingRadians ||
+      nextState.speedMps !== vehicleState.speedMps;
+    vehicleState = nextState;
     elements.speedValue.textContent = String(vehicleState.speedKmh).padStart(3, '0');
-    mapModule.followVehicleCamera(map, vehicleState);
-    map.triggerRepaint();
+    if (changed) {
+      mapModule.followVehicleCamera(map, vehicleState);
+      map.triggerRepaint();
+    }
     frameId = win.requestAnimationFrame(frame);
   };
   const startLoop = () => {
