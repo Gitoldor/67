@@ -10,7 +10,7 @@ This folder contains the standalone 3D driving prototype loaded by `../drive3d.h
 
 ## Map source
 
-The map uses MapLibre GL JS and OpenStreetMap Shortbread vector tiles from the official OSM vector tile service. Keep the visible OpenStreetMap attribution, allow normal browser tile caching, and do not bulk-download tiles. The vector service is best-effort and has no availability guarantee.
+The map uses MapLibre GL JS and OpenStreetMap Shortbread vector tiles from the official OSM vector tile service. Keep the visible OpenStreetMap attribution and Fix the map link, allow normal browser tile caching, and do not bulk-download tiles. The vector service is best-effort and has no availability guarantee. Its policy warns that access may be withdrawn for commercial services or projects seeking donations; before monetizing or expecting production traffic, switch to a commercial tile provider or host Shortbread tiles yourself. The source URL is isolated in `config.js` for that switch.
 
 The spawn is the Sawantwadi OSM place node 245633662 (15.90796 N, 73.82053 E). The play area is bounded in `config.js`.
 
