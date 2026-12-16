@@ -50,6 +50,19 @@ export function createCarLayer(getVehicleState) {
       car.add(cabin);
       resources.push(cabin.geometry, cabin.material);
 
+      const headlightGeometry = new THREE.BoxGeometry(0.42, 0.12, 0.14);
+      const headlightMaterial = new THREE.MeshBasicMaterial({ color: 0xfff0bf });
+      const tailLightMaterial = new THREE.MeshBasicMaterial({ color: 0xf04c4c });
+      for (const x of [-0.58, 0.58]) {
+        const headlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+        headlight.position.set(x, 2.04, 0.58);
+        car.add(headlight);
+        const tailLight = new THREE.Mesh(headlightGeometry, tailLightMaterial);
+        tailLight.position.set(x, -2.04, 0.58);
+        car.add(tailLight);
+      }
+      resources.push(headlightGeometry, headlightMaterial, tailLightMaterial);
+
       const wheelGeometry = new THREE.CylinderGeometry(0.38, 0.38, 0.24, 10);
       const wheelMaterial = new THREE.MeshStandardMaterial({ color: 0x172026, roughness: 0.9 });
       for (const x of [-0.98, 0.98]) {
