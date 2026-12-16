@@ -7,7 +7,7 @@ function createStyle(tileJsonUrl) {
       osm: {
         type: 'vector',
         url: tileJsonUrl,
-        attribution: '© OpenStreetMap contributors'
+        attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
       }
     },
     layers: [
@@ -55,11 +55,17 @@ export function createGameMap(container, config, callbacks = {}) {
     zoom: config.cameraZoom,
     pitch: config.cameraPitch,
     bearing: 0,
-    maxBounds: config.bounds,
+    maxBounds: [[config.bounds[0], config.bounds[1]], [config.bounds[2], config.bounds[3]]],
     minZoom: 13,
     maxZoom: 18,
     attributionControl: true,
-    cooperativeGestures: true,
+    cooperativeGestures: false,
+    dragPan: false,
+    dragRotate: false,
+    scrollZoom: false,
+    doubleClickZoom: false,
+    touchZoomRotate: false,
+    keyboard: false,
     canvasContextAttributes: { antialias: false, powerPreference: 'high-performance' }
   });
 
