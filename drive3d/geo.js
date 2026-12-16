@@ -17,3 +17,9 @@ export function clampToBounds(lngLat, bounds) {
 export function metresPerSecondToKmh(value) {
   return value * 3.6;
 }
+
+export function capPixelRatio(devicePixelRatio, maximum = 1.5) {
+  const max = Math.max(1, Number(maximum) || 1.5);
+  const actual = Math.max(1, Number(devicePixelRatio) || 1);
+  return Math.min(actual, max);
+}
