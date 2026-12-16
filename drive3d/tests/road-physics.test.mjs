@@ -9,11 +9,11 @@ test('projects a point onto a road segment and clamps to its ends', () => {
 
 test('finds the closest rendered road and keeps the current travel direction', () => {
   const map = {
-    project: () => ({ x: 5, y: 8 }),
+    project: ([lng, lat]) => ({ x: lng * 10, y: lat * 10 }),
     unproject: ([x, y]) => ({ lng: x / 10, lat: y / 10 }),
     queryRenderedFeatures: () => [{
       properties: { name: 'Main Road', kind: 'primary' },
-      geometry: { type: 'LineString', coordinates: [[0, 10], [10, 10]] }
+      geometry: { type: 'LineString', coordinates: [[0, 1], [1, 1]] }
     }]
   };
   const result = findNearestRoad(map, [0.5, 0.8], 20, Math.PI / 2);
@@ -24,7 +24,7 @@ test('finds the closest rendered road and keeps the current travel direction', (
 
 test('finds a nearest point on multi-line road geometry', () => {
   const map = {
-    project: () => ({ x: 10, y: 5 }),
+    project: ([lng, lat]) => ({ x: lng, y: lat }),
     unproject: ([x, y]) => ({ lng: x, lat: y }),
     queryRenderedFeatures: () => [{
       geometry: { type: 'MultiLineString', coordinates: [[[0, 0], [0, 10]], [[10, 0], [10, 10]]] }
@@ -39,14 +39,14 @@ test('point-in-ring detects building interiors but not outside points', () => {
   assert.equal(pointInRing([12, 5], ring), false);
 });
 
-test('building collision checks actual footprint geometry', () => {
+test('building collision checks actual geographic footprint geometry', () => {
   const map = {
-    project: () => ({ x: 5, y: 5 }),
+    project: ([lng, lat]) => ({ x: lng * 10, y: lat * 10 }),
     queryRenderedFeatures: () => [{
-      geometry: { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] }
+      geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] }
     }]
   };
-  assert.equal(isBuildingAt(map, [0, 0]), true);
+  assert.equal(isBuildingAt(map, [0.5, 0.5]), true);
 });
 
 test('stops the car if there is no nearby road', () => {
@@ -57,4 +57,17 @@ test('stops the car if there is no nearby road', () => {
   assert.deepEqual(result.lngLat, previous.lngLat);
   assert.equal(result.speedMps, 0);
   assert.equal(result.blocked, true);
+});
+
+test('honours the mapped direction of a one-way road', () => {
+  const map = {
+    project: ([lng, lat]) => ({ x: lng * 10, y: lat * 10 }),
+    unproject: ([x, y]) => ({ lng: x / 10, lat: y / 10 }),
+    queryRenderedFeatures: () => [{
+      properties: { oneway: true, oneway_reverse: true },
+      geometry: { type: 'LineString', coordinates: [[0, 1], [1, 1]] }
+    }]
+  };
+  const result = findNearestRoad(map, [0.5, 0.8], 20, Math.PI / 2);
+  assert.ok(Math.abs(result.headingRadians - (Math.PI * 1.5)) < 0.001);
 });
