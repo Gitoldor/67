@@ -16,7 +16,7 @@ The spawn is the Sawantwadi OSM place node 245633662 (15.90796 N, 73.82053 E). T
 
 ## Driving and map behaviour
 
-The car now follows the nearest visible OSM road centre-line while moving and stops if no road is available within the snap radius. It checks the rendered OSM building footprints and blocks movement into a building. This is a lightweight local driving constraint, not a full lane graph: it does not yet enforce one-way direction, traffic rules, or perfect junction routing.
+The car now follows the nearest visible OSM road centre-line while moving, respects mapped one-way direction, and stops if no road is available within the snap radius. It checks the rendered OSM building footprints at the car and its front and blocks movement into a building. This is a lightweight local driving constraint, not a full lane graph: it does not yet enforce traffic rules or perfect junction routing.
 
 Street names, populated-place labels, and named shops/amenities are shown when those names exist in the OpenStreetMap data. Coverage depends on local mapping completeness; an unnamed or unmapped shop cannot be labelled automatically.
 
