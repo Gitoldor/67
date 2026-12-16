@@ -55,7 +55,7 @@ export async function bootGame(doc, dependencies = {}) {
     if (destroyed || !ready || doc.hidden) return;
     const delta = previousTime ? Math.min((time - previousTime) / 1000, config.maxFrameDeltaSeconds || 0.05) : 0;
     previousTime = time;
-    const nextState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds);
+    const nextState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds, config.maxSpeedKmh);
     const changed = nextState.lngLat[0] !== vehicleState.lngLat[0] ||
       nextState.lngLat[1] !== vehicleState.lngLat[1] ||
       nextState.headingRadians !== vehicleState.headingRadians ||
