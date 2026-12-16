@@ -56,19 +56,19 @@
 - Modify: `drive3d.html` (replace page shell only after map module is ready)
 
 **Interfaces:**
-- `config.js` exports `GAME_CONFIG` with `center: [longitude, latitude]`, `bounds: [west, south, east, north]`, `styleUrl`, `cameraPitch`, `maxPixelRatio`, and `maxSpeedKmh`.
-- `geo.js` exports `isWithinBounds(lngLat, bounds)`, `clampToBounds(lngLat, bounds)`, and `metresPerSecondToKmh(value)`.
-- `map.js` exports `createGameMap(container, config, callbacks)` and returns the MapLibre map instance.
+- `config.js` exports `GAME_CONFIG` with `center: [longitude, latitude]`, `bounds: [west, south, east, north]`, `tileJsonUrl`, `cameraPitch`, `maxPixelRatio`, and `maxSpeedKmh`.
+- `geo.js` exports `isWithinBounds(lngLat, bounds)`, `clampToBounds(lngLat, bounds)`, and `metresPerSecondToKmh(value)`, and `capPixelRatio(devicePixelRatio, maximum)`.
+- `map.js` exports `createGameMap(container, config, callbacks)`, `setChaseCameraOffset(map)`, and `followVehicleCamera(map, vehicleState)`.
 - Resolve the initial Sawantwadi coordinate from OSM data during implementation and record its source in a code comment. Choose the vector-tile provider only after checking its current terms and free-tier limits; do not hardcode a key or expose a private token.
 
-- [ ] **Step 1: Write failing geo tests** in `drive3d/tests/geo.test.mjs`: test inclusive in-bounds coordinates, clamping each edge, and 10 m/s converting to 36 km/h.
-- [ ] **Step 2: Run the tests** with `node --test drive3d/tests/geo.test.mjs`; expected initial failure because exports do not exist.
-- [ ] **Step 3: Implement the three geo helpers** in `drive3d/geo.js`; use longitude/latitude order consistently.
-- [ ] **Step 4: Run geo tests**; expected all assertions pass.
-- [ ] **Step 5: Verify the chosen vector style provider** against its current published usage, attribution, rate-limit and caching terms; record provider name, style URL and required attribution in `drive3d/config.js`.
-- [ ] **Step 6: Implement `createGameMap(container, config, callbacks)`** in `drive3d/map.js`: create a pitched MapLibre map, enable navigation only where useful, add a 3D building extrusion layer when the source exposes building height/levels, keep attribution visible, and surface style/network errors through callbacks.
-- [ ] **Step 7: Wire the map into the temporary page shell** and verify real Sawantwadi roads, attribution and mapped building extrusions appear in a current browser; verify retry after a deliberately invalid style URL.
-- [ ] **Step 8: Commit** the map foundation.
+- [x] **Step 1: Write failing geo tests** in `drive3d/tests/geo.test.mjs`: test inclusive in-bounds coordinates, clamping each edge, and 10 m/s converting to 36 km/h.
+- [x] **Step 2: Run the tests** with `node --test drive3d/tests/geo.test.mjs`; expected initial failure because exports do not exist.
+- [x] **Step 3: Implement the three geo helpers** in `drive3d/geo.js`; use longitude/latitude order consistently.
+- [x] **Step 4: Run geo tests**; expected all assertions pass.
+- [x] **Step 5: Verify the chosen vector style provider** against its current published usage, attribution, rate-limit and caching terms; record provider name, style URL and required attribution in `drive3d/config.js`.
+- [x] **Step 6: Implement `createGameMap(container, config, callbacks)`** in `drive3d/map.js`: create a pitched MapLibre map, enable navigation only where useful, add a 3D building extrusion layer when the source exposes building height/levels, keep attribution visible, and surface style/network errors through callbacks.
+- [x] **Step 7: Wire the map into the temporary page shell** and verify real Sawantwadi roads, attribution and mapped building extrusions appear in a current browser; verify retry after a deliberately invalid style URL.
+- [x] **Step 8: Commit** the map foundation.
 
 ### Task 2: Three.js player car and bounded movement
 
@@ -79,17 +79,17 @@
 - Modify: `drive3d/map.js`
 
 **Interfaces:**
-- `vehicle.js` exports `createVehicleState(startLngLat)` and `updateVehicle(state, input, deltaSeconds, bounds)`; update returns the new state with `lngLat`, `headingRadians`, `speedMps` and `speedKmh`.
-- `car-layer.js` exports `createCarLayer(getVehicleState)`, a MapLibre custom layer with `id: "player-car"`, `type: "custom"`, and `render(gl, matrix)`.
+- `vehicle.js` exports `createVehicleState(startLngLat)` and `updateVehicle(state, input, deltaSeconds, bounds, maxSpeedKmh = 90)`; update returns the new state with `lngLat`, `headingRadians`, `speedMps` and `speedKmh`.
+- `car-layer.js` exports `createCarLayer(getVehicleState)`, a MapLibre custom layer with `id: "player-car"`, `type: "custom"`, and `render(gl, args)`.
 - Vehicle coordinates remain longitude/latitude at the module boundary; convert to MapLibre Mercator coordinates only for rendering. Movement is clamped to configured local bounds; do not claim road-collision accuracy unless implemented and verified.
 
-- [ ] **Step 1: Write failing vehicle tests** in `drive3d/tests/vehicle.test.mjs`: test stationary state, forward acceleration, reverse/brake behavior, steering changing heading while moving, speed cap, and bounds preventing escape.
-- [ ] **Step 2: Run** `node --test drive3d/tests/vehicle.test.mjs`; expected failure until vehicle exports exist.
-- [ ] **Step 3: Implement `createVehicleState` and `updateVehicle`** with delta-time-based acceleration, braking, steering, reverse and the configured maximum speed.
-- [ ] **Step 4: Run vehicle tests**; expected all assertions pass, including long-frame delta clamping to avoid a jump after tab suspension.
-- [ ] **Step 5: Implement the Three.js custom layer** in `drive3d/car-layer.js`: reuse MapLibre's GL context, disable Three.js auto-clear, build one simple low-poly car, apply MapLibre's projection matrix and render without a separate canvas/context.
+- [x] **Step 1: Write failing vehicle tests** in `drive3d/tests/vehicle.test.mjs`: test stationary state, forward acceleration, reverse/brake behavior, steering changing heading while moving, speed cap, and bounds preventing escape.
+- [x] **Step 2: Run** `node --test drive3d/tests/vehicle.test.mjs`; expected failure until vehicle exports exist.
+- [x] **Step 3: Implement `createVehicleState` and `updateVehicle`** with delta-time-based acceleration, braking, steering, reverse and the configured maximum speed.
+- [x] **Step 4: Run vehicle tests**; expected all assertions pass, including long-frame delta clamping to avoid a jump after tab suspension.
+- [x] **Step 5: Implement the Three.js custom layer** in `drive3d/car-layer.js`: reuse MapLibre's GL context, disable Three.js auto-clear, build one simple low-poly car, apply MapLibre's projection matrix and render without a separate canvas/context.
 - [ ] **Step 6: Add the layer to the map** and verify the car stays geographically aligned while map bearing/zoom changes; check for WebGL errors and resource cleanup.
-- [ ] **Step 7: Commit** the vehicle and rendering layer.
+- [x] **Step 7: Commit** the vehicle and rendering layer.
 
 ### Task 3: Touch/keyboard driving and chase camera
 
@@ -104,12 +104,12 @@
 - `getInput()` returns `{ throttle: -1 | 0 | 1, steering: -1 | 0 | 1, brake: boolean }`.
 - UI elements use stable IDs: `#steerLeft`, `#steerRight`, `#accelerate`, `#brake`, `#speedValue`, and `#resetView`.
 
-- [ ] **Step 1: Write failing control tests** in `drive3d/tests/controls.test.mjs`: test pointer down sets the correct input, pointer up/cancel/window blur clears it, simultaneous steering and throttle work, and focused text-entry elements do not receive game keyboard shortcuts.
+- [x] **Step 1: Write failing control tests** in `drive3d/tests/controls.test.mjs`: test pointer down sets the correct input, pointer up/cancel/window blur clears it, simultaneous steering and throttle work, and focused text-entry elements do not receive game keyboard shortcuts.
 - [ ] **Step 2: Run** `node --test drive3d/tests/controls.test.mjs`; expected failure until the controller exists.
-- [ ] **Step 3: Implement `createInputController(root)`** with Pointer Events, keyboard mapping (WASD/arrows, Space for brake), focus guards, pointer-cancel handling and full listener cleanup in `destroy()`.
-- [ ] **Step 4: Run control tests**; expected all assertions pass.
-- [ ] **Step 5: Add large mobile controls and minimal HUD** to `drive3d.html`; include speed in km/h, reset/recenter and a short control hint. Ensure touch-action prevents page scrolling only on the controls.
-- [ ] **Step 6: Implement chase-camera follow** in `map.js`: keep the car around the lower-middle of the viewport, smoothly follow its centre and bearing, and avoid camera jumps when the map first loads.
+- [x] **Step 3: Implement `createInputController(root)`** with Pointer Events, keyboard mapping (WASD/arrows, Space for brake), focus guards, pointer-cancel handling and full listener cleanup in `destroy()`.
+- [x] **Step 4: Run control tests**; expected all assertions pass.
+- [x] **Step 5: Add large mobile controls and minimal HUD** to `drive3d.html`; include speed in km/h, reset/recenter and a short control hint. Ensure touch-action prevents page scrolling only on the controls.
+- [x] **Step 6: Implement chase-camera follow** in `map.js`: keep the car around the lower-middle of the viewport, smoothly follow its centre and bearing, and avoid camera jumps when the map first loads.
 - [ ] **Step 7: Verify on a phone-sized viewport and desktop**: hold/release each control, combine steering with throttle, rotate/recenter, and confirm no stuck input after interruption.
 - [ ] **Step 8: Commit** the controls and chase camera.
 
@@ -126,12 +126,12 @@
 - The page exposes loading, ready and error states; retry rebuilds the map and custom layer cleanly.
 - The animation loop updates the vehicle from `getInput()`, updates the car layer and camera, and is suspended while `document.hidden` is true.
 
-- [ ] **Step 1: Add boot/integration checks** using Node's built-in test runner for required DOM IDs, script module entry and visible attribution text in `drive3d.html`.
+- [x] **Step 1: Add boot/integration checks** using Node's built-in test runner for required DOM IDs, script module entry and visible attribution text in `drive3d.html`.
 - [ ] **Step 2: Run** `node --test drive3d/tests/*.test.mjs`; expected integration checks fail before final wiring.
-- [ ] **Step 3: Implement `bootGame(document)`** in `drive3d/main.js`: create map, controls and car layer; manage loading/ready/error states; wire retry and reset; dispose previous map/layer on retry.
-- [ ] **Step 4: Add page lifecycle handling**: cap renderer pixel ratio at the configured 1.25–1.5 range, pause the animation loop while hidden, clamp unusually large frame deltas, and release all inputs on blur/visibility change.
-- [ ] **Step 5: Run all tests** with `node --test drive3d/tests/*.test.mjs`; expected all pass.
-- [ ] **Step 6: Run static checks** with `node --check` on every local `.js` module; expected no syntax errors.
+- [x] **Step 3: Implement `bootGame(document)`** in `drive3d/main.js`: create map, controls and car layer; manage loading/ready/error states; wire retry and reset; dispose previous map/layer on retry.
+- [x] **Step 4: Add page lifecycle handling**: cap renderer pixel ratio at the configured 1.25–1.5 range, pause the animation loop while hidden, clamp unusually large frame deltas, and release all inputs on blur/visibility change.
+- [x] **Step 5: Run all tests** with `node --test drive3d/tests/*.test.mjs`; expected all pass.
+- [x] **Step 6: Run static checks** with `node --check` on every local `.js` module; expected no syntax errors.
 - [ ] **Step 7: Browser acceptance test** on Android-sized mobile and desktop: real Sawantwadi roads, mapped 3D buildings, car alignment, touch and keyboard controls, speed HUD, reset/recenter, error/retry, hidden-tab pause, visible attribution, and bounded play area.
 - [ ] **Step 8: Confirm the diff changes only `drive3d.html`, `drive3d/` and this plan/spec documentation**; confirm homepage and other app pages are unchanged.
 - [ ] **Step 9: Commit and verify the published GitHub Pages URL**. Do not announce the game as live until the deployed page has been opened and checked.
