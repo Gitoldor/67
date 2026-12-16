@@ -4,6 +4,7 @@ import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-
 function createStyle(tileJsonUrl) {
   return {
     version: 8,
+    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
     sources: {
       osm: {
         type: 'vector',
