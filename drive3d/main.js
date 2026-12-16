@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from './config.js';
 import { createInputController } from './controls.js';
 import { createVehicleState, updateVehicle } from './vehicle.js';
+import { constrainVehicleToRoad } from './road-physics.js';
 
 const REQUIRED_IDS = [
   'map', 'loadingState', 'errorState', 'errorMessage', 'retryMap',
@@ -75,7 +76,12 @@ export async function bootGame(doc, dependencies = {}) {
     if (destroyed || !ready || doc.hidden) return;
     const delta = previousTime ? Math.min((time - previousTime) / 1000, config.maxFrameDeltaSeconds || 0.05) : 0;
     previousTime = time;
-    const nextState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds, config.maxSpeedKmh);
+    const unconstrainedState = updateVehicle(vehicleState, controls.getInput(), delta, config.bounds, config.maxSpeedKmh);
+    const moved = unconstrainedState.lngLat[0] !== vehicleState.lngLat[0] ||
+      unconstrainedState.lngLat[1] !== vehicleState.lngLat[1];
+    const nextState = moved && typeof map?.queryRenderedFeatures === 'function'
+      ? constrainVehicleToRoad(map, vehicleState, unconstrainedState, config)
+      : unconstrainedState;
     const changed = nextState.lngLat[0] !== vehicleState.lngLat[0] ||
       nextState.lngLat[1] !== vehicleState.lngLat[1] ||
       nextState.headingRadians !== vehicleState.headingRadians ||
