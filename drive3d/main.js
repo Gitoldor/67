@@ -25,6 +25,7 @@ export async function bootGame(doc, dependencies = {}) {
   };
   if (!win?.requestAnimationFrame) {
     showStartupError(new Error('This browser does not support animation frames.'));
+    elements.retryMap.hidden = true;
     return { destroy() {} };
   }
   const config = dependencies.config || GAME_CONFIG;
@@ -112,6 +113,7 @@ export async function bootGame(doc, dependencies = {}) {
 
   const startMap = () => {
     ready = false;
+    elements.retryMap.hidden = false;
     setLoading(true);
     setError(false);
     elements.hud.hidden = true;
