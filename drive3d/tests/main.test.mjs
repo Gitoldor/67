@@ -122,3 +122,14 @@ test('shows a readable error if the 3D car layer cannot be added', async () => {
   assert.match(h.elements.errorMessage.textContent, /WebGL layer unavailable/);
   game.destroy();
 });
+
+
+test('shows a startup error instead of leaving an infinite loader on unsupported browsers', async () => {
+  const h = makeDocument();
+  delete h.win.requestAnimationFrame;
+  const game = await bootGame(h.doc, {});
+  assert.equal(h.elements.loadingState.hidden, true);
+  assert.equal(h.elements.errorState.hidden, false);
+  assert.match(h.elements.errorMessage.textContent, /does not support animation frames/i);
+  game.destroy();
+});
