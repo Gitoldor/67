@@ -69,8 +69,13 @@ export function createGameMap(container, config, callbacks = {}) {
     canvasContextAttributes: { antialias: false, powerPreference: 'high-performance' }
   });
 
-  map.on('load', () => callbacks.onReady?.(map));
+  let loaded = false;
+  map.on('load', () => {
+    loaded = true;
+    callbacks.onReady?.(map);
+  });
   map.on('error', (event) => {
+    if (loaded) return;
     const error = event?.error || new Error('Map tiles could not be loaded.');
     callbacks.onError?.(error);
   });
@@ -79,7 +84,7 @@ export function createGameMap(container, config, callbacks = {}) {
 
 
 export function setChaseCameraOffset(map) {
-  const height = map.getContainer().clientHeight || window.innerHeight;
+  const height = map.getContainer().clientHeight || 700;
   map.setPadding({ top: Math.round(height * 0.36), right: 0, bottom: 0, left: 0 });
 }
 
