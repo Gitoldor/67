@@ -18,8 +18,10 @@ function makeDocument() {
   const elements = Object.fromEntries(ids.map(id => [id, new Element(id)]));
   const win = new Element('window');
   win.innerHeight = 800;
-  win.requestAnimationFrame = callback => { win.nextFrame = callback; return 1; };
-  win.cancelAnimationFrame = () => {};
+  win.rafCount = 0;
+  win.requestAnimationFrame = callback => { win.nextFrame = callback; win.rafCount += 1; return win.rafCount; };
+  win.cancelCount = 0;
+  win.cancelAnimationFrame = () => { win.cancelCount += 1; };
   const doc = new Element('document');
   doc.hidden = false;
   doc.defaultView = win;
@@ -90,5 +92,20 @@ test('driving input advances the car and updates the speed display', async () =>
   h.win.nextFrame(200);
   assert.ok(game.getVehicleState().speedMps > 0);
   assert.notEqual(h.elements.speedValue.textContent, '000');
+  game.destroy();
+});
+
+
+test('pauses the animation loop while hidden and resumes when visible', async () => {
+  const h = makeDocument();
+  const deps = dependencies((map, callbacks) => { callbacks.onReady(map); return map; });
+  const game = await bootGame(h.doc, deps);
+  const firstCount = h.win.rafCount;
+  h.doc.hidden = true;
+  h.doc.dispatchEvent(new Event('visibilitychange'));
+  assert.ok(h.win.cancelCount > 0);
+  h.doc.hidden = false;
+  h.doc.dispatchEvent(new Event('visibilitychange'));
+  assert.ok(h.win.rafCount > firstCount);
   game.destroy();
 });
