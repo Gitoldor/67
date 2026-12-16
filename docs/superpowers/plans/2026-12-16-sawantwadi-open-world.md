@@ -67,7 +67,7 @@
 - [x] **Step 4: Run geo tests**; expected all assertions pass.
 - [x] **Step 5: Verify the chosen vector style provider** against its current published usage, attribution, rate-limit and caching terms; record provider name, style URL and required attribution in `drive3d/config.js`.
 - [x] **Step 6: Implement `createGameMap(container, config, callbacks)`** in `drive3d/map.js`: create a pitched MapLibre map, enable navigation only where useful, add a 3D building extrusion layer when the source exposes building height/levels, keep attribution visible, and surface style/network errors through callbacks.
-- [x] **Step 7: Wire the map into the temporary page shell** and verify real Sawantwadi roads, attribution and mapped building extrusions appear in a current browser; verify retry after a deliberately invalid style URL.
+- [ ] **Step 7: Wire the map into the temporary page shell** and verify real Sawantwadi roads, attribution and mapped building extrusions appear in a current browser; verify retry after a deliberately invalid style URL.
 - [x] **Step 8: Commit** the map foundation.
 
 ### Task 2: Three.js player car and bounded movement
@@ -105,13 +105,13 @@
 - UI elements use stable IDs: `#steerLeft`, `#steerRight`, `#accelerate`, `#brake`, `#speedValue`, and `#resetView`.
 
 - [x] **Step 1: Write failing control tests** in `drive3d/tests/controls.test.mjs`: test pointer down sets the correct input, pointer up/cancel/window blur clears it, simultaneous steering and throttle work, and focused text-entry elements do not receive game keyboard shortcuts.
-- [ ] **Step 2: Run** `node --test drive3d/tests/controls.test.mjs`; expected failure until the controller exists.
+- [x] **Step 2: Run** `node --test drive3d/tests/controls.test.mjs`; expected failure until the controller exists.
 - [x] **Step 3: Implement `createInputController(root)`** with Pointer Events, keyboard mapping (WASD/arrows, Space for brake), focus guards, pointer-cancel handling and full listener cleanup in `destroy()`.
 - [x] **Step 4: Run control tests**; expected all assertions pass.
 - [x] **Step 5: Add large mobile controls and minimal HUD** to `drive3d.html`; include speed in km/h, reset/recenter and a short control hint. Ensure touch-action prevents page scrolling only on the controls.
 - [x] **Step 6: Implement chase-camera follow** in `map.js`: keep the car around the lower-middle of the viewport, smoothly follow its centre and bearing, and avoid camera jumps when the map first loads.
 - [ ] **Step 7: Verify on a phone-sized viewport and desktop**: hold/release each control, combine steering with throttle, rotate/recenter, and confirm no stuck input after interruption.
-- [ ] **Step 8: Commit** the controls and chase camera.
+- [x] **Step 8: Commit** the controls and chase camera.
 
 ### Task 4: Boot, failure states, performance and deployment verification
 
@@ -127,13 +127,13 @@
 - The animation loop updates the vehicle from `getInput()`, updates the car layer and camera, and is suspended while `document.hidden` is true.
 
 - [x] **Step 1: Add boot/integration checks** using Node's built-in test runner for required DOM IDs, script module entry and visible attribution text in `drive3d.html`.
-- [ ] **Step 2: Run** `node --test drive3d/tests/*.test.mjs`; expected integration checks fail before final wiring.
+- [x] **Step 2: Run** `node --test drive3d/tests/*.test.mjs`; expected integration checks fail before final wiring.
 - [x] **Step 3: Implement `bootGame(document)`** in `drive3d/main.js`: create map, controls and car layer; manage loading/ready/error states; wire retry and reset; dispose previous map/layer on retry.
 - [x] **Step 4: Add page lifecycle handling**: cap renderer pixel ratio at the configured 1.25–1.5 range, pause the animation loop while hidden, clamp unusually large frame deltas, and release all inputs on blur/visibility change.
 - [x] **Step 5: Run all tests** with `node --test drive3d/tests/*.test.mjs`; expected all pass.
 - [x] **Step 6: Run static checks** with `node --check` on every local `.js` module; expected no syntax errors.
 - [ ] **Step 7: Browser acceptance test** on Android-sized mobile and desktop: real Sawantwadi roads, mapped 3D buildings, car alignment, touch and keyboard controls, speed HUD, reset/recenter, error/retry, hidden-tab pause, visible attribution, and bounded play area.
-- [ ] **Step 8: Confirm the diff changes only `drive3d.html`, `drive3d/` and this plan/spec documentation**; confirm homepage and other app pages are unchanged.
+- [x] **Step 8: Confirm the diff changes only `drive3d.html`, `drive3d/` and this plan/spec documentation**; confirm homepage and other app pages are unchanged.
 - [ ] **Step 9: Commit and verify the published GitHub Pages URL**. Do not announce the game as live until the deployed page has been opened and checked.
 
 ---
