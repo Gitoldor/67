@@ -43,3 +43,9 @@ test('caps unusually long frame deltas to prevent a tab-resume jump', () => {
   const longFrame = updateVehicle(start, { throttle: 1, steering: 0, brake: false }, 8, bounds);
   assert.equal(longFrame.speedMps, 0.45);
 });
+
+test('uses the configured maximum speed when one is supplied', () => {
+  const start = { ...createVehicleState([73.82, 15.90]), speedMps: 9.9 };
+  const next = updateVehicle(start, { throttle: 1, steering: 0, brake: false }, 0.5, bounds, 36);
+  assert.ok(next.speedMps <= 10);
+});
