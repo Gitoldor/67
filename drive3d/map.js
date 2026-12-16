@@ -8,7 +8,7 @@ function createStyle(tileJsonUrl) {
       osm: {
         type: 'vector',
         url: tileJsonUrl,
-        attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+        attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a>'
       }
     },
     layers: [
