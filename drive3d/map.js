@@ -24,15 +24,16 @@ function createStyle(tileJsonUrl) {
       {
         id: 'streets-casing', type: 'line', source: 'osm', 'source-layer': 'streets',
         paint: {
-          'line-color': '#f6f4e9',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.2, 16, 4.5, 18, 8]
+          'line-color': '#303a36',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.7, 16, 5.2, 18, 9],
+          'line-opacity': 0.96
         }
       },
       {
         id: 'streets', type: 'line', source: 'osm', 'source-layer': 'streets',
         paint: {
-          'line-color': ['match', ['get', 'kind'], 'motorway', '#f1c46d', 'trunk', '#f1c46d', 'primary', '#f4d79a', 'secondary', '#fff0c9', '#fffdf5'],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.55, 16, 2.5, 18, 5]
+          'line-color': ['match', ['get', 'kind'], 'motorway', '#f8f8f1', 'trunk', '#f8f8f1', 'primary', '#f8f8f1', 'secondary', '#f8f8f1', '#e9ece5'],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 16, 2.6, 18, 4.6]
         }
       },
       {
@@ -42,6 +43,65 @@ function createStyle(tileJsonUrl) {
           'fill-extrusion-height': 7,
           'fill-extrusion-base': 0,
           'fill-extrusion-opacity': 0.92
+        }
+      },
+      {
+        id: 'street-names', type: 'symbol', source: 'osm', 'source-layer': 'street_labels', minzoom: 14,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['coalesce', ['get', 'name'], ['get', 'ref']],
+          'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 14, 9, 17, 12],
+          'text-max-angle': 30,
+          'text-padding': 5,
+          'text-keep-upright': true
+        },
+        paint: {
+          'text-color': '#35403a',
+          'text-halo-color': '#f1f0e8',
+          'text-halo-width': 1.5
+        }
+      },
+      {
+        id: 'place-names', type: 'symbol', source: 'osm', 'source-layer': 'place_labels',
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 10, 11, 15, 15],
+          'text-max-width': 10
+        },
+        paint: {
+          'text-color': '#26352f',
+          'text-halo-color': '#e9eee5',
+          'text-halo-width': 2
+        }
+      },
+      {
+        id: 'poi-dots', type: 'circle', source: 'osm', 'source-layer': 'pois', minzoom: 15,
+        filter: ['has', 'name'],
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 2.5, 18, 4],
+          'circle-color': ['case', ['has', 'shop'], '#d28a48', ['has', 'amenity'], '#4b8b83', '#647b91'],
+          'circle-stroke-color': '#f8f7f0',
+          'circle-stroke-width': 1.2
+        }
+      },
+      {
+        id: 'poi-names', type: 'symbol', source: 'osm', 'source-layer': 'pois', minzoom: 15,
+        filter: ['has', 'name'],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15, 9, 18, 11],
+          'text-offset': [0, 1.1],
+          'text-anchor': 'top',
+          'text-max-width': 9,
+          'text-optional': true
+        },
+        paint: {
+          'text-color': '#283b36',
+          'text-halo-color': '#f2f1e9',
+          'text-halo-width': 1.5
         }
       }
     ]
