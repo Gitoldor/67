@@ -16,10 +16,29 @@ export async function bootGame(doc, dependencies = {}) {
   );
 
   const win = doc.defaultView;
-  if (!win?.requestAnimationFrame) throw new Error('This browser does not support animation frames.');
+  const showStartupError = error => {
+    elements.loadingState.hidden = true;
+    elements.errorState.hidden = false;
+    elements.errorMessage.textContent = error?.message || 'The game could not start in this browser.';
+    elements.hud.hidden = true;
+    elements.driveControls.hidden = true;
+  };
+  if (!win?.requestAnimationFrame) {
+    showStartupError(new Error('This browser does not support animation frames.'));
+    return { destroy() {} };
+  }
   const config = dependencies.config || GAME_CONFIG;
-  const mapModule = dependencies.mapModule || await import('./map.js');
-  const carModule = dependencies.carModule || await import('./car-layer.js');
+  let mapModule;
+  let carModule;
+  try {
+    mapModule = dependencies.mapModule || await import('./map.js');
+    carModule = dependencies.carModule || await import('./car-layer.js');
+  } catch (error) {
+    showStartupError(error);
+    const reload = () => win.location?.reload?.();
+    elements.retryMap.addEventListener('click', reload);
+    return { destroy: () => elements.retryMap.removeEventListener('click', reload) };
+  }
   const controls = createInputController(elements.driveControls);
   const listeners = [];
   let map = null;
@@ -75,16 +94,20 @@ export async function bootGame(doc, dependencies = {}) {
 
   const onMapReady = instance => {
     if (destroyed || ready) return;
-    map = instance;
-    map.addLayer(carModule.createCarLayer(() => vehicleState));
-    mapModule.setChaseCameraOffset(map);
-    ready = true;
-    setLoading(false);
-    setError(false);
-    elements.hud.hidden = false;
-    elements.driveControls.hidden = false;
-    elements.speedValue.textContent = '000';
-    startLoop();
+    try {
+      map = instance;
+      map.addLayer(carModule.createCarLayer(() => vehicleState));
+      mapModule.setChaseCameraOffset(map);
+      ready = true;
+      setLoading(false);
+      setError(false);
+      elements.hud.hidden = false;
+      elements.driveControls.hidden = false;
+      elements.speedValue.textContent = '000';
+      startLoop();
+    } catch (error) {
+      showError(error);
+    }
   };
 
   const startMap = () => {
