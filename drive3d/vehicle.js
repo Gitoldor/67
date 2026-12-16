@@ -1,6 +1,5 @@
 import { clampToBounds, isWithinBounds } from './geo.js';
 
-const MAX_FORWARD_MPS = 25;
 const MAX_REVERSE_MPS = 6;
 const ACCELERATION_MPS2 = 4.5;
 const REVERSE_ACCELERATION_MPS2 = 3;
@@ -18,7 +17,7 @@ export function createVehicleState(startLngLat) {
   };
 }
 
-export function updateVehicle(state, input, deltaSeconds, bounds) {
+export function updateVehicle(state, input, deltaSeconds, bounds, maxSpeedKmh = 90) {
   const dt = Math.min(MAX_FRAME_SECONDS, Math.max(0, Number(deltaSeconds) || 0));
   let speed = Number(state.speedMps) || 0;
   const throttle = Math.max(-1, Math.min(1, Number(input.throttle) || 0));
@@ -33,7 +32,8 @@ export function updateVehicle(state, input, deltaSeconds, bounds) {
   } else {
     speed = Math.sign(speed) * Math.max(0, Math.abs(speed) - ROLLING_DRAG_MPS2 * dt);
   }
-  speed = Math.max(-MAX_REVERSE_MPS, Math.min(MAX_FORWARD_MPS, speed));
+  const maxForwardMps = Math.max(1, Number(maxSpeedKmh) || 90) / 3.6;
+  speed = Math.max(-MAX_REVERSE_MPS, Math.min(maxForwardMps, speed));
 
   let heading = Number(state.headingRadians) || 0;
   if (Math.abs(speed) > 0.05) {
