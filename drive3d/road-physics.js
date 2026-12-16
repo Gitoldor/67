@@ -3,6 +3,12 @@ function pointXY(value) {
   return { x: Number(value?.x), y: Number(value?.y) };
 }
 
+function projectGeometryPoint(map, value) {
+  const coordinate = pointXY(value);
+  const projected = map.project([coordinate.x, coordinate.y]);
+  return pointXY(projected);
+}
+
 export function closestPointOnSegment(point, start, end) {
   const p = pointXY(point), a = pointXY(start), b = pointXY(end);
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -43,21 +49,25 @@ export function findNearestRoad(map, lngLat, maxDistancePx = 38, preferredHeadin
   }
 
   for (const feature of features) {
+    const properties = feature.properties || {};
     for (const line of lineSets(feature.geometry)) {
       for (let index = 1; index < line.length; index += 1) {
-        const a = pointXY(line[index - 1]), b = pointXY(line[index]);
+        const a = projectGeometryPoint(map, line[index - 1]);
+        const b = projectGeometryPoint(map, line[index]);
         if (![a.x, a.y, b.x, b.y].every(Number.isFinite)) continue;
         const nearest = closestPointOnSegment(center, a, b);
         if (nearest.distance > radius) continue;
         let heading = Math.atan2(b.x - a.x, -(b.y - a.y));
         const reverseHeading = (heading + Math.PI) % (Math.PI * 2);
-        if (angleDistance(reverseHeading, preferredHeading) < angleDistance(heading, preferredHeading)) {
+        if (properties.oneway === true) {
+          heading = properties.oneway_reverse === true ? reverseHeading : heading;
+        } else if (angleDistance(reverseHeading, preferredHeading) < angleDistance(heading, preferredHeading)) {
           heading = reverseHeading;
         }
         const score = nearest.distance + angleDistance(heading, preferredHeading) * 2.5;
         if (score < bestScore) {
           bestScore = score;
-          best = { ...nearest, headingRadians: heading, properties: feature.properties || {} };
+          best = { ...nearest, headingRadians: heading, properties };
         }
       }
     }
@@ -86,14 +96,18 @@ export function pointInRing(point, ring) {
   return inside;
 }
 
-function geometryContainsPoint(geometry, point) {
+function geometryContainsPoint(geometry, point, map) {
   if (!geometry?.coordinates) return false;
   const polygons = geometry.type === 'Polygon'
     ? [geometry.coordinates]
     : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
   return polygons.some(polygon => {
-    if (!polygon.length || !pointInRing(point, polygon[0])) return false;
-    return !polygon.slice(1).some(hole => pointInRing(point, hole));
+    if (!polygon.length) return false;
+    const outer = polygon[0].map(coordinate => projectGeometryPoint(map, coordinate));
+    if (!pointInRing(point, outer)) return false;
+    return !polygon.slice(1).some(hole =>
+      pointInRing(point, hole.map(coordinate => projectGeometryPoint(map, coordinate)))
+    );
   });
 }
 
@@ -110,7 +124,16 @@ export function isBuildingAt(map, lngLat, radiusPx = 2) {
   } catch {
     return false;
   }
-  return features.some(feature => geometryContainsPoint(feature.geometry, point));
+  return features.some(feature => geometryContainsPoint(feature.geometry, point, map));
+}
+
+function offsetByMetres(lngLat, heading, distance) {
+  const [lng, lat] = lngLat;
+  const metresPerDegree = 111320;
+  return [
+    lng + (Math.sin(heading) * distance) / (metresPerDegree * Math.max(0.01, Math.cos(lat * Math.PI / 180))),
+    lat + (Math.cos(heading) * distance) / metresPerDegree
+  ];
 }
 
 export function constrainVehicleToRoad(map, previous, next, config = {}) {
@@ -120,7 +143,10 @@ export function constrainVehicleToRoad(map, previous, next, config = {}) {
     config.roadSnapRadiusPx ?? 38,
     next.headingRadians
   );
-  if (!road || isBuildingAt(map, road.lngLat, config.buildingCollisionRadiusPx ?? 2)) {
+  const front = road && offsetByMetres(road.lngLat, road.headingRadians, config.carCollisionProbeMeters ?? 2.3);
+  if (!road ||
+      isBuildingAt(map, road.lngLat, config.buildingCollisionRadiusPx ?? 2) ||
+      isBuildingAt(map, front, config.buildingCollisionRadiusPx ?? 2)) {
     return {
       ...previous,
       lngLat: [...previous.lngLat],
