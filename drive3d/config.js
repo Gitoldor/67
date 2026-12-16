@@ -8,5 +8,8 @@ export const GAME_CONFIG = Object.freeze({
   cameraZoom: 16.5,
   maxPixelRatio: 1.5,
   maxSpeedKmh: 90,
-  maxFrameDeltaSeconds: 0.05
+  maxFrameDeltaSeconds: 0.05,
+  roadSnapRadiusPx: 38,
+  buildingCollisionRadiusPx: 2,
+  carCollisionProbeMeters: 2.3
 });
