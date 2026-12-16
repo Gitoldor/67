@@ -77,3 +77,14 @@ test('focused text entry does not trigger game keyboard controls', () => {
   assert.deepEqual(controls.getInput(), { throttle: 0, steering: 0, brake: false });
   controls.destroy();
 });
+
+
+test('visibility change clears controls that were being held', () => {
+  const h = makeHarness();
+  const controls = createInputController(h.root);
+  pointer(h.elements.accelerate, 'pointerdown', 33);
+  h.doc.hidden = true;
+  h.doc.dispatchEvent(new Event('visibilitychange'));
+  assert.deepEqual(controls.getInput(), { throttle: 0, steering: 0, brake: false });
+  controls.destroy();
+});
