@@ -109,3 +109,16 @@ test('pauses the animation loop while hidden and resumes when visible', async ()
   assert.ok(h.win.rafCount > firstCount);
   game.destroy();
 });
+
+
+test('shows a readable error if the 3D car layer cannot be added', async () => {
+  const h = makeDocument();
+  let callbacks;
+  const deps = dependencies((map, nextCallbacks) => { callbacks = nextCallbacks; return map; });
+  deps.map.addLayer = () => { throw new Error('WebGL layer unavailable'); };
+  const game = await bootGame(h.doc, deps);
+  assert.doesNotThrow(() => callbacks.onReady(deps.map));
+  assert.equal(h.elements.errorState.hidden, false);
+  assert.match(h.elements.errorMessage.textContent, /WebGL layer unavailable/);
+  game.destroy();
+});
