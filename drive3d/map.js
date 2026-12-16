@@ -1,3 +1,4 @@
+import { capPixelRatio } from './geo.js';
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs';
 
 function createStyle(tileJsonUrl) {
@@ -66,6 +67,7 @@ export function createGameMap(container, config, callbacks = {}) {
     doubleClickZoom: false,
     touchZoomRotate: false,
     keyboard: false,
+    pixelRatio: capPixelRatio(container.ownerDocument?.defaultView?.devicePixelRatio, config.maxPixelRatio),
     canvasContextAttributes: { antialias: false, powerPreference: 'high-performance' }
   });
 
