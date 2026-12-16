@@ -1,0 +1,36 @@
+name: Sawantwadi Drive checks
+
+on:
+  pull_request:
+    paths:
+      - 'drive3d/**'
+      - 'drive3d.html'
+      - '.github/workflows/sawantwadi-drive-checks.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'drive3d/**'
+      - 'drive3d.html'
+      - '.github/workflows/sawantwadi-drive-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run game tests
+        run: node --test drive3d/tests/*.test.mjs
+      - name: Check JavaScript syntax
+        run: |
+          for file in drive3d/*.js; do
+            node --check "$file"
+          done

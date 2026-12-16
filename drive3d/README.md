@@ -14,9 +14,17 @@ The map uses MapLibre GL JS and OpenStreetMap Shortbread vector tiles from the o
 
 The spawn is the Sawantwadi OSM place node 245633662 (15.90796 N, 73.82053 E). The play area is bounded in `config.js`.
 
-## Prototype limitation
+## Driving and map behaviour
 
-Version 1 is a bounded free-steering prototype over real mapped roads and building footprints. The car is not snapped to road centre-lines and does not yet have road-edge or building collision detection. Building footprints are extruded to a generic height because this Shortbread building layer does not expose per-building height fields. Do not describe the prototype as road-collision-accurate or as having exact building heights.
+The car now follows the nearest visible OSM road centre-line while moving, respects mapped one-way direction, and stops if no road is available within the snap radius. It checks the rendered OSM building footprints at the car and its front and blocks movement into a building. This is a lightweight local driving constraint, not a full lane graph: it does not yet enforce traffic rules or perfect junction routing.
+
+Street names, populated-place labels, and named shops/amenities are shown when those names exist in the OpenStreetMap data. Coverage depends on local mapping completeness; an unnamed or unmapped shop cannot be labelled automatically.
+
+## Known map-data limit
+
+The public OpenStreetMap Shortbread building layer currently exposes footprints with a placeholder `dummy` property, not per-building height or level values. The game therefore uses a consistent 7 m extrusion rather than inventing building heights. Exact heights need a separate OSM data source that includes those tags or a locally prepared tile set.
+
+This remains a free-drive prototype. It does not yet include traffic AI, pedestrians, missions, garages, multiplayer, or building interiors.
 
 ## Performance
 
