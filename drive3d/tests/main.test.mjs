@@ -131,5 +131,6 @@ test('shows a startup error instead of leaving an infinite loader on unsupported
   assert.equal(h.elements.loadingState.hidden, true);
   assert.equal(h.elements.errorState.hidden, false);
   assert.match(h.elements.errorMessage.textContent, /does not support animation frames/i);
+  assert.equal(h.elements.retryMap.hidden, true);
   game.destroy();
 });
