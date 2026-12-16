@@ -76,3 +76,16 @@ export function createGameMap(container, config, callbacks = {}) {
   });
   return map;
 }
+
+
+export function setChaseCameraOffset(map) {
+  const height = map.getContainer().clientHeight || window.innerHeight;
+  map.setPadding({ top: Math.round(height * 0.36), right: 0, bottom: 0, left: 0 });
+}
+
+export function followVehicleCamera(map, vehicleState) {
+  map.jumpTo({
+    center: vehicleState.lngLat,
+    bearing: vehicleState.headingRadians * 180 / Math.PI
+  });
+}
